@@ -42,6 +42,13 @@ devcontainers, github codespaces
 hackertube.org
 
 Grayscale screen toggle on macOS (evening mode)
+⌥⌘F5
+
+yazi
+
+terminal-browser
+
+matt-pockock skills
 
 ______________________________________________________________________
 
@@ -58,6 +65,10 @@ ______________________________________________________________________
 ### [Nathan Chadwick: The homelab guide: smart home, media, Tesla, and going off-grid](https://chadd.ie/blog/homelab-guide-smart-home-media-tesla-off-grid)
 
 > Start with the problem, not the rack. A homelab is just a small always-on server plus good habits.
+
+### [Amazon News: An insider look at Amazon's culture and processes](https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes)
+
+> Working Backwards is a systematic way to vet ideas and create new products. Its key tenet is to start by defining the customer experience, then iteratively work backwards from that point until the team achieves clarity of thought around what to build.
 
 ## Productivity
 
@@ -131,9 +142,21 @@ ______________________________________________________________________
 
 > Magpie is a curated set of skills for the AI agent you already use
 
+### [GitHub - danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)
+
+> ASD-STE100 Simplified Technical English rules, repurposed as a Claude Code skill for rewriting ambiguous agent-facing English.
+
+### [GitHub - xingkongliang/skills-manager](https://github.com/xingkongliang/skills-manager)
+
+> A lightweight desktop app to manage, sync, and organize AI agent skills across 50+ coding tools — Claude Code, Codex, Cursor, Copilot, Gemini CLI, and more.
+
 ### [Moshi: SSH & MOSH Terminal for Claude Code & AI Agents](https://getmoshi.app/)
 
 > Moshi 🐱 is the baby monitor for your AI agents — a terminal built for phones, not shrunken from desktops.
+
+### [terminal-browser: A browser that runs inside your terminal](https://terminal-browser.com/)
+
+> A real browser that runs directly inside your terminal. Your agent can view and control any open browser via the terminal-browser cli
 
 ### [GitHub - andyrewlee/awesome-agent-orchestrators](https://github.com/andyrewlee/awesome-agent-orchestrators)
 
@@ -158,6 +181,12 @@ ______________________________________________________________________
 ### [Strands Agents: Amazon saves millions by replacing Sonnet 4.6 with Strands Decider](https://strandsagents.com/blog/amazon-saves-millions-replacing-sonnet-with-strands-decider/)
 
 > Two Amazon engineers swapped Claude Sonnet 4.6 for a decision model in one of the world's biggest internal ticketing systems.
+
+### [Claude Artifact: Interactive presentation on the future of AI](https://claude.ai/artifact/Cy2d8Vn63CnzCtonA1LSah)
+
+#### AI generated summary
+
+A viral one-shot Claude Artifact presentation on the future of AI and the intelligence explosion, rendering real-time 3D graphics, visual transitions, and animated scenes entirely in code inside the browser.
 
 ### [Langfuse: Open Source LLMOps Stack](https://oss-llmops-stack.com/)
 
@@ -241,6 +270,10 @@ ______________________________________________________________________
 
 > The YouTube videos that Hacker News keeps telling each other to watch.
 
+### [Mansi Mittal: Engineer, Speaker & Mentor](https://mansimittal.com/)
+
+> I mentor as a practice, not a product. Sessions are free. I keep a small number of slots so the conversations stay useful.
+
 ## Podcasts
 
 ## Videos
@@ -248,6 +281,10 @@ ______________________________________________________________________
 ### [What Claude Code Can Do That You Haven't Tried - Gui Ferreira - NDC Oslo 2026](https://www.youtube.com/watch?v=P3TCZ2xrvbo)
 
 {{<youtube-lite id="P3TCZ2xrvbo" title="What Claude Code Can Do That You Haven't Tried - Gui Ferreira - NDC Oslo 2026">}}
+
+### [Build your own self evolving dev tools an make yourself unique - Steve Sanderson - NDC Oslo 2026](https://www.youtube.com/watch?v=yDLnn9OAHbE)
+
+{{<youtube-lite id="yDLnn9OAHbE" title="Build your own self evolving dev tools an make yourself unique - Steve Sanderson - NDC Oslo 2026">}}
 
 ### [AI-Friendly Code: The Missing Link for Speed with Quality • Adam Tornhill • GOTO Copenhagen 2026](https://www.youtube.com/watch?v=ciRTdOIhNCc)
 
@@ -277,6 +314,10 @@ ______________________________________________________________________
 
 {{<youtube-lite id="vlfCjWuv4es" title="AI Engineer: Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic">}}
 
+### [Build the Workshop Before the Software Factory — Armin Ronacher, Earendil](https://www.youtube.com/watch?v=JNexz3Tbiu8)
+
+{{<youtube-lite id="JNexz3Tbiu8" title="Build the Workshop Before the Software Factory — Armin Ronacher, Earendil">}}
+
 ### [The Home Repo: The effortless multi-repo agent setup - Matt Pocock](https://www.youtube.com/watch?v=hWe-j78vNpc)
 
 {{<youtube-lite id="hWe-j78vNpc" title="The Home Repo: The effortless multi-repo agent setup - Matt Pocock">}}
@@ -284,6 +325,10 @@ ______________________________________________________________________
 ### [mattpocock/skills: A complete AI Coding workflow, end-to-end](https://www.youtube.com/watch?v=M6mYodf0dJM)
 
 {{<youtube-lite id="M6mYodf0dJM" title="mattpocock/skills: A complete AI Coding workflow, end-to-end">}}
+
+### [Watch me ship a 21,000-line feature with mattpocock/skills](https://www.youtube.com/watch?v=jVBlkOF8sHk)
+
+{{<youtube-lite id="jVBlkOF8sHk" title="Watch me ship a 21,000-line feature with mattpocock/skills">}}
 
 ### [Why Software Fundamentals Still Matter | Matt Pocock | Total TypeScript & AI Hero Author](https://www.youtube.com/watch?v=n_5EDfJ6-uA)
 
