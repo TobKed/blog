@@ -318,6 +318,10 @@ A viral one-shot Claude Artifact presentation on the future of AI and the intell
 
 {{<youtube-lite id="JNexz3Tbiu8" title="Build the Workshop Before the Software Factory — Armin Ronacher, Earendil">}}
 
+### ["I'm more productive, but I've never felt so tired." — Scott Tolinski, @syntaxfm](https://www.youtube.com/watch?v=6zJIyE-Wy_8)
+
+{{<youtube-lite id="6zJIyE-Wy_8" title="“I'm more productive, but I've never felt so tired.” — Scott Tolinski, @syntaxfm">}}
+
 ### [The Home Repo: The effortless multi-repo agent setup - Matt Pocock](https://www.youtube.com/watch?v=hWe-j78vNpc)
 
 {{<youtube-lite id="hWe-j78vNpc" title="The Home Repo: The effortless multi-repo agent setup - Matt Pocock">}}
