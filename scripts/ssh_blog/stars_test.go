@@ -1,0 +1,266 @@
+package main
+
+import (
+	"math"
+	"math/rand/v2"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	gossh "golang.org/x/crypto/ssh"
+)
+
+// testSite is the real blog, so the map is tested with its real content.
+func testSite(t testing.TB) []post {
+	posts, err := loadSite("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return posts
+}
+
+func skyAt(t testing.TB, posts []post, w, h int) starMap {
+	m, _ := newStarMap(newGalaxy(posts)).Update(tea.WindowSizeMsg{Width: w, Height: h})
+	return m.(starMap)
+}
+
+func send(s starMap, msg tea.Msg) starMap {
+	m, _ := s.Update(msg)
+	return m.(starMap)
+}
+
+func keyPress(name string) tea.KeyPressMsg {
+	switch name {
+	case "enter":
+		return tea.KeyPressMsg{Code: tea.KeyEnter}
+	case "esc":
+		return tea.KeyPressMsg{Code: tea.KeyEscape}
+	}
+	return tea.KeyPressMsg{Code: []rune(name)[0], Text: name}
+}
+
+// fly runs the animation until it opens the selection or stops.
+func fly(s starMap) starMap {
+	for range 100 {
+		if s.reading() || s.every == 0 {
+			break
+		}
+		s = send(s, starTick{s.loop})
+	}
+	return s
+}
+
+func TestGalaxyContent(t *testing.T) {
+	posts := testSite(t)
+	g := newGalaxy(posts)
+	var inYears, blog int
+	for _, y := range g.byYear {
+		inYears += len(y)
+	}
+	for _, p := range posts {
+		if !p.page {
+			blog++
+		}
+	}
+	if inYears != blog || len(g.years) < 8 || len(g.essays) == 0 {
+		t.Fatalf("%d of %d posts in %d years, %d essays", inYears, blog, len(g.years), len(g.essays))
+	}
+	labels := map[string]bool{}
+	for _, p := range g.home {
+		labels[p.label] = true
+		if p.open == nil {
+			t.Errorf("%s opens nothing", p.label)
+		}
+	}
+	for _, want := range []string{"ABOUT ME", "links", "talks", "certs", "email", "github", "linkedin"} {
+		if !labels[want] {
+			t.Errorf("no %q on the home map", want)
+		}
+	}
+}
+
+func TestStarsFrameSize(t *testing.T) {
+	posts := testSite(t)
+	for _, size := range [][2]int{{60, 20}, {80, 24}, {160, 50}} {
+		s := skyAt(t, posts, size[0], size[1])
+		for range 3 {
+			lines := strings.Split(sgr.ReplaceAllString(s.frame(), ""), "\n")
+			if len(lines) != size[1] {
+				t.Fatalf("%v: %d lines", size, len(lines))
+			}
+			for _, l := range lines {
+				if len([]rune(l)) != size[0] {
+					t.Fatalf("%v: %d columns: %q", size, len([]rune(l)), l)
+				}
+			}
+			s.warp, s.every = 1, 0
+		}
+	}
+}
+
+func TestStarsEveryPlanetRenders(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	for area := range 3 {
+		for year := range s.sky.years {
+			s.travel(area, year)
+			for i := range s.planets() {
+				s.pick = i
+				s.settle(1)
+				for _, dive := range []float64{0, 0.5, 0.9} {
+					s.dive = dive
+					s.frame()
+				}
+			}
+		}
+	}
+}
+
+func TestStarsOpenAndReturn(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	s = send(send(send(s, keyPress("3")), keyPress("d")), keyPress("enter"))
+	s = fly(s)
+	if s.reader.reading == nil || s.reader.reading.Title != s.sky.essays[1].open.Title {
+		t.Fatal("did not open the second essay")
+	}
+	if !strings.Contains(sgr.ReplaceAllString(s.View().Content, ""), "scroll") || s.View().MouseMode != tea.MouseModeNone {
+		t.Fatal("not the reader view")
+	}
+	s = send(s, keyPress("q"))
+	if s.reading() || s.pick != 1 || s.area != essaysArea || s.every != starsFast {
+		t.Fatalf("not back on the same planet: pick %d area %d", s.pick, s.area)
+	}
+	// The links page opens its list of topic pages.
+	s = send(s, keyPress("1"))
+	for s.sky.home[s.pick].label != "links" {
+		s = send(s, keyPress("d"))
+	}
+	s = fly(send(s, keyPress("enter")))
+	if s.reader.sublist == nil {
+		t.Fatal("no list of topic pages")
+	}
+	if s = send(s, keyPress("q")); s.reading() {
+		t.Fatal("did not leave the topic pages")
+	}
+}
+
+func TestStarsAnimationSlowsAndStops(t *testing.T) {
+	s := skyAt(t, testSite(t), 100, 36)
+	var slow bool
+	var ticks int
+	for s.every != 0 {
+		s = send(s, starTick{s.loop})
+		slow = slow || s.every == starsSlow
+		if ticks++; ticks > int(2*starsPause/starsFast) {
+			t.Fatal("never stopped")
+		}
+	}
+	if !slow {
+		t.Fatal("never slowed down")
+	}
+	m, cmd := s.Update(keyPress("d"))
+	if s = m.(starMap); cmd == nil || s.every != starsFast {
+		t.Fatal("a key did not restart the animation")
+	}
+	if _, cmd = s.Update(keyPress("d")); cmd != nil {
+		t.Fatal("a second animation loop started")
+	}
+	if _, cmd = s.Update(starTick{s.loop - 1}); cmd != nil {
+		t.Fatal("a replaced loop kept going")
+	}
+}
+
+func TestStarsRandomInput(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	keys := []string{"1", "2", "3", "a", "d", "w", "s", "j", "l", "i", "k", "+", "-", "0", "enter", "q", "esc"}
+	r := rand.New(rand.NewPCG(1, 2))
+	for range 4000 {
+		var msg tea.Msg
+		switch r.IntN(12) {
+		case 0:
+			msg = tea.WindowSizeMsg{Width: r.IntN(200), Height: r.IntN(60)}
+		case 1:
+			msg = tea.MouseClickMsg{X: r.IntN(100), Y: r.IntN(36)}
+		case 2:
+			msg = tea.MouseMotionMsg{X: r.IntN(100), Y: r.IntN(36)}
+		case 3:
+			msg = tea.MouseWheelMsg{Button: tea.MouseWheelUp}
+		case 4, 5:
+			msg = starTick{s.loop}
+		default:
+			msg = keyPress(keys[r.IntN(len(keys))])
+		}
+		s = send(s, msg)
+		s.View()
+		if math.IsNaN(s.yaw) || s.pick < 0 || (len(s.planets()) > 0 && s.pick >= len(s.planets())) {
+			t.Fatalf("bad state: yaw %v pick %d", s.yaw, s.pick)
+		}
+	}
+}
+
+func TestStarsEmptyBlog(t *testing.T) {
+	s := skyAt(t, nil, 80, 24)
+	for _, k := range []string{"1", "enter", "2", "d", "w", "s", "enter", "3", "d", "a", "enter"} {
+		s = fly(send(s, keyPress(k)))
+		s.frame()
+		if s.reading() {
+			s = send(s, keyPress("q"))
+		}
+	}
+}
+
+func TestStarsOverSSH(t *testing.T) {
+	posts := []post{{Title: "A first essay", Date: "2026-01-02", Slug: "first", Path: "/first/", Body: "Hello."}}
+	sess, err := dial(t, "pilot", posts).NewSession()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sess.RequestPty("xterm-256color", 36, 100, gossh.TerminalModes{}); err != nil {
+		t.Fatal(err)
+	}
+	out := &syncBuf{}
+	sess.Stdout = out
+	in, _ := sess.StdinPipe()
+	if err := sess.Start("stars"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, out, "ABOUT ME")
+	in.Write([]byte("3"))
+	waitFor(t, out, "A first essay")
+	in.Write([]byte("q"))
+	if err := sess.Wait(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSceneLimitKeepsTheBlogOpen(t *testing.T) {
+	defer func(n int) { maxScenes = n }(maxScenes)
+	maxScenes = 1
+	client := dial(t, "crowd", []post{{Title: "Still readable", Date: "2026-01-01", Path: "/x/"}})
+	start := func(command string) *syncBuf {
+		sess, err := client.NewSession()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := sess.RequestPty("xterm-256color", 36, 100, gossh.TerminalModes{}); err != nil {
+			t.Fatal(err)
+		}
+		out := &syncBuf{}
+		sess.Stdout, sess.Stderr = out, out
+		sess.StdinPipe()
+		if command == "" {
+			err = sess.Shell()
+		} else {
+			err = sess.Start(command)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	waitFor(t, start("game"), "Find the gems")
+	waitFor(t, start("stars"), "Too many players")
+	waitFor(t, start(""), "Still readable")
+}

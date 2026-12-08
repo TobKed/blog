@@ -36,29 +36,48 @@ func (c rgb) at(f float64) uint8 {
 
 type canvas struct {
 	w, h   int
-	chars  []byte
+	chars  []rune
 	colors []uint8
 }
 
-func (c *canvas) set(col, row int, ch byte, color uint8) {
+func newCanvas(w, h int) canvas {
+	c := canvas{w: w, h: h, chars: make([]rune, w*h), colors: make([]uint8, w*h)}
+	for i := range c.chars {
+		c.chars[i] = ' '
+	}
+	return c
+}
+
+func (c *canvas) set(col, row int, ch rune, color uint8) {
 	if col >= 0 && col < c.w && row >= 0 && row < c.h {
 		c.chars[row*c.w+col], c.colors[row*c.w+col] = ch, color
 	}
 }
 
+// foreground holds the escape code of each color.
+var foreground = func() (codes [256]string) {
+	for i := range codes {
+		codes[i] = "\x1b[38;5;" + strconv.Itoa(i) + "m"
+	}
+	return
+}()
+
+const reset = "\x1b[0m"
+
 // String writes a color code only where the color changes.
 func (c *canvas) String() string {
 	var b strings.Builder
+	b.Grow(c.w * c.h * 4)
 	for row := range c.h {
 		last := -1
 		for i := row * c.w; i < (row+1)*c.w; i++ {
 			if c.chars[i] != ' ' && int(c.colors[i]) != last {
 				last = int(c.colors[i])
-				b.WriteString("\x1b[38;5;" + strconv.Itoa(last) + "m")
+				b.WriteString(foreground[last])
 			}
-			b.WriteByte(c.chars[i])
+			b.WriteRune(c.chars[i])
 		}
-		b.WriteString("\x1b[0m\n")
+		b.WriteString(reset + "\n")
 	}
 	return b.String()
 }
@@ -134,7 +153,7 @@ func (g game) frame() string {
 	}
 	plane := math.Tan(fov / 2)
 	v := view{
-		canvas: canvas{w: w, h: h, chars: []byte(strings.Repeat(" ", w*h)), colors: make([]uint8, w*h)},
+		canvas: newCanvas(w, h),
 		// A cell is about twice as tall as it is wide.
 		scale:   float64(w) / (2 * plane) / 2,
 		plane:   plane,
@@ -151,12 +170,14 @@ func (g game) frame() string {
 		v.depth[col] = ray.dist * math.Cos(offset) // no fisheye
 		wall := v.scale / math.Max(v.depth[col], 0.05)
 		top, bottom := v.horizon-wall/2, v.horizon+wall/2
+		cos, sin := math.Cos(g.angle+offset), math.Sin(g.angle+offset)
+		straight := math.Cos(offset)
 		for row := range h {
 			switch r := float64(row) + 0.5; {
 			case r < top:
 				g.sky(&v, col, row, offset)
 			case r >= bottom:
-				g.floor(&v, col, row, offset)
+				g.floor(&v, col, row, cos, sin, straight)
 			default:
 				g.wall(&v, col, row, ray, previous, (r-top)/wall, wall)
 			}
@@ -185,7 +206,7 @@ func (g game) sky(v *view, col, row int, offset float64) {
 		return
 	}
 	if n := noise(x, row); n%47 == 0 {
-		ch, bright := byte('.'), 0.5
+		ch, bright := '.', 0.5
 		if (g.tick/3+n/47)%23 == 0 { // twinkle
 			ch, bright = '+', 1
 		}
@@ -193,13 +214,13 @@ func (g game) sky(v *view, col, row int, offset float64) {
 	}
 }
 
-func (g game) floor(v *view, col, row int, offset float64) {
+func (g game) floor(v *view, col, row int, cos, sin, straight float64) {
 	below := float64(row) + 0.5 - v.horizon
 	if below <= 0 {
 		return
 	}
-	dist := v.scale / (2 * below) / math.Cos(offset)
-	x, y := g.x+dist*math.Cos(g.angle+offset), g.y+dist*math.Sin(g.angle+offset)
+	dist := v.scale / (2 * below) / straight
+	x, y := g.x+dist*cos, g.y+dist*sin
 	light := 1 / (1 + dist*0.35)
 	edge := min(0.03+dist*0.01, 0.12)
 	switch {
@@ -242,7 +263,7 @@ func (g game) wall(v *view, col, row int, ray, previous hit, down, height float6
 		flicker := noise(g.tick/2, ray.mx*17+ray.my+int(down*height)*5+col)
 		switch {
 		case x < 0.07 && down > 0.2 && down < 0.42:
-			v.set(col, row, "^*\"'&"[flicker%5], []rgb{yellow, {5, 3, 0}, red}[flicker/5%3].at(1))
+			v.set(col, row, rune("^*\"'&"[flicker%5]), []rgb{yellow, {5, 3, 0}, red}[flicker/5%3].at(1))
 			return
 		case x < 0.035 && down >= 0.42 && down < 0.62:
 			v.set(col, row, 'H', rgb{3, 2, 1}.at(1))
@@ -267,7 +288,7 @@ func (g game) wall(v *view, col, row int, ray, previous hit, down, height float6
 	}
 
 	level := int(math.Round(min(light, 1) * float64(len(shades)-1)))
-	v.set(col, row, shades[level], base.at(light))
+	v.set(col, row, rune(shades[level]), base.at(light))
 }
 
 type sprite struct {
@@ -376,7 +397,7 @@ func (g game) sprites(v *view) {
 					continue
 				}
 				if ch, color := s.pixel(x, y); ch != ' ' {
-					v.set(col, row, ch, color.at(light))
+					v.set(col, row, rune(ch), color.at(light))
 				}
 			}
 		}
@@ -387,7 +408,7 @@ func (g game) sprites(v *view) {
 func (g game) drawMap(c *canvas) {
 	for y, line := range maze {
 		for x := range len(line) {
-			c.set(x, y, line[x], white.at(0.5))
+			c.set(x, y, rune(line[x]), white.at(0.5))
 		}
 		c.set(len(line), y, ' ', 0)
 	}
@@ -396,7 +417,7 @@ func (g game) drawMap(c *canvas) {
 	}
 	c.set(int(g.ghost.x), int(g.ghost.y), 'G', red.at(1))
 	quarter := int(math.Round(g.angle/(math.Pi/2))) % 4
-	c.set(int(g.x), int(g.y), ">v<^"[(quarter+4)%4], yellow.at(1))
+	c.set(int(g.x), int(g.y), rune(">v<^"[(quarter+4)%4]), yellow.at(1))
 }
 
 // status is one line in one color.
@@ -413,5 +434,5 @@ func (g game) status(w int) string {
 	case got == len(gemSpots):
 		text, color = " The portal is open. Find it! w/s/a/d, m map, q quit", green
 	}
-	return "\x1b[38;5;" + strconv.Itoa(int(color.at(1))) + "m" + text[:min(w, len(text))] + "\x1b[0m"
+	return foreground[color.at(1)] + text[:min(w, len(text))] + reset
 }

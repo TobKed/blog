@@ -32,10 +32,10 @@ const (
 	step = 0.25
 	turn = math.Pi / 24
 
-	tickEvery = 80 * time.Millisecond
+	tickEvery = 60 * time.Millisecond
 	// The animation stops without input, so the SSH idle timeout can fire.
-	pauseAfter = int(30 * time.Second / tickEvery)
-	ghostSpeed = 0.06
+	pauseAfter = int(90 * time.Second / tickEvery)
+	ghostSpeed = 0.045
 )
 
 type point struct{ x, y float64 }
@@ -123,7 +123,7 @@ func (g game) Init() tea.Cmd { return tick() }
 func (g game) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		g.width, g.height = min(msg.Width, 160), min(msg.Height, 50)
+		g.width, g.height = min(msg.Width, 240), min(msg.Height, 70)
 	case tickMsg:
 		g.tick++
 		g.idle++
@@ -168,5 +168,5 @@ func (g game) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (g game) View() tea.View {
 	v := tea.NewView(g.frame())
 	v.AltScreen = true
-	return v
+	return dark(v)
 }
