@@ -3,6 +3,11 @@
 Serves the blog over SSH as a terminal app: the About page (with the social links from
 `hugo.toml`), the Links page (with its curated topic subpages), then every published post. Drafts are skipped.
 
+## Maze game
+
+A first-person ASCII maze: `ssh -t -p 2222 localhost game`, or `ssh -t ssh.blog.tobked.dev game`
+when deployed. Collect the gems, avoid the ghost, then find the portal. It needs 256 colors.
+
 ## Run locally
 
 ```sh

@@ -255,6 +255,9 @@ func newServer(addr, hostKey string, posts []post) (*ssh.Server, error) {
 		limitSessions,
 		wish.WithMiddleware(
 			bm.Middleware(func(s ssh.Session) (tea.Model, []tea.ProgramOption) {
+				if cmd := s.Command(); len(cmd) == 1 && cmd[0] == "game" {
+					return newGame(), nil
+				}
 				return newModel(posts), nil
 			}),
 			activeterm.Middleware(),
