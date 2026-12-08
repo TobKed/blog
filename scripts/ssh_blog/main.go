@@ -283,16 +283,16 @@ func newServer(addr, hostKey string, posts []post) (*ssh.Server, error) {
 	return wish.NewServer(
 		wish.WithAddress(addr),
 		key,
-		wish.WithIdleTimeout(10*time.Minute),
-		wish.WithMaxTimeout(time.Hour),
+		wish.WithIdleTimeout(idleTimeout),
+		wish.WithMaxTimeout(maxTimeout),
 		limitSessions,
 		wish.WithMiddleware(
 			bm.Middleware(func(s ssh.Session) (tea.Model, []tea.ProgramOption) {
 				switch scene(s) {
 				case "game":
-					return newGame(), []tea.ProgramOption{tea.WithFPS(sceneFPS)}
+					return leaveInTime(newGame()), []tea.ProgramOption{tea.WithFPS(sceneFPS)}
 				case "stars":
-					return newStarMap(sky), []tea.ProgramOption{tea.WithFPS(sceneFPS)}
+					return leaveInTime(newStarMap(sky)), []tea.ProgramOption{tea.WithFPS(sceneFPS)}
 				}
 				return newModel(posts), nil
 			}),
