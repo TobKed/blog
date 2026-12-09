@@ -1,6 +1,9 @@
 app = "tobked-ssh-blog"
 primary_region = "fra"
 
+[env]
+  GOMEMLIMIT = "200MiB"
+
 [[services]]
   internal_port = 2222
   protocol = "tcp"

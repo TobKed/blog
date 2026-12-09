@@ -23,6 +23,7 @@ type post struct {
 	Summary string   `yaml:"summary"`
 	Tags    []string `yaml:"tags"`
 	Draft   bool     `yaml:"draft"`
+	Kind    string   `yaml:"kind"`
 	Build   struct {
 		List   string `yaml:"list"`
 		Render string `yaml:"render"`
@@ -43,6 +44,12 @@ type post struct {
 	Path     string `yaml:"-"` // URL path on the website
 	page     bool
 	subpages []post
+	social   []socialLink // About page only
+}
+
+type socialLink struct {
+	Name, URL string
+	Weight    int
 }
 
 type siteConfig struct {
@@ -51,10 +58,7 @@ type siteConfig struct {
 		Epigraph struct{ Title, Text, Cite string }
 	}
 	Menu struct {
-		Social []struct {
-			Name, URL string
-			Weight    int
-		}
+		Social []socialLink
 	}
 }
 
@@ -123,6 +127,7 @@ func loadSite(root string) ([]post, error) {
 		allPages[i].page = true
 		if allPages[i].Layout == "about" {
 			allPages[i].Body = aboutMarkdown(allPages[i], cfg)
+			allPages[i].social = cfg.Menu.Social
 		}
 		byPath[allPages[i].Path] = allPages[i]
 	}

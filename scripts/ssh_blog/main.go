@@ -197,6 +197,38 @@ func (m model) View() tea.View {
 // can buffer up to 2 MB, and one connection may open many.
 var maxSessions = 50
 
+// maxScenes caps the animated 3D sessions, which cost far more CPU than reading.
+var maxScenes = 2
+
+const sceneFPS = 60
+
+func limitScenes(sem chan struct{}) wish.Middleware {
+	return func(next ssh.Handler) ssh.Handler {
+		return func(s ssh.Session) {
+			if scene(s) == "" {
+				next(s)
+				return
+			}
+			select {
+			case sem <- struct{}{}:
+				defer func() { <-sem }()
+				next(s)
+			default:
+				wish.Println(s, "Too many players right now, try again in a minute. Plain ssh opens the blog.")
+				_ = s.Exit(1)
+			}
+		}
+	}
+}
+
+// scene names the 3D program that the client asked for, if any.
+func scene(s ssh.Session) string {
+	if cmd := strings.Join(s.Command(), " "); cmd == "game" || cmd == "stars" {
+		return cmd
+	}
+	return ""
+}
+
 // limitSessions replaces the default session handler to cap channels and env
 // requests, which the ssh package would otherwise accept without limit.
 func limitSessions(s *ssh.Server) error {
@@ -246,17 +278,25 @@ func newServer(addr, hostKey string, posts []post) (*ssh.Server, error) {
 	} else {
 		key = wish.WithHostKeyPath(hostKey)
 	}
+	sky := newGalaxy(posts)
 	// Middlewares run last to first: log, require a pty, then the app.
 	return wish.NewServer(
 		wish.WithAddress(addr),
 		key,
-		wish.WithIdleTimeout(10*time.Minute),
-		wish.WithMaxTimeout(time.Hour),
+		wish.WithIdleTimeout(idleTimeout),
+		wish.WithMaxTimeout(maxTimeout),
 		limitSessions,
 		wish.WithMiddleware(
 			bm.Middleware(func(s ssh.Session) (tea.Model, []tea.ProgramOption) {
+				switch scene(s) {
+				case "game":
+					return leaveInTime(newGame()), []tea.ProgramOption{tea.WithFPS(sceneFPS)}
+				case "stars":
+					return leaveInTime(newStarMap(sky)), []tea.ProgramOption{tea.WithFPS(sceneFPS)}
+				}
 				return newModel(posts), nil
 			}),
+			limitScenes(make(chan struct{}, maxScenes)),
 			activeterm.Middleware(),
 			logging.StructuredMiddleware(), // quotes control characters in client-supplied names
 		),
