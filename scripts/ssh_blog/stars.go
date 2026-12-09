@@ -19,6 +19,7 @@ const (
 	starsFast  = 50 * time.Millisecond
 	starsSlow  = 90 * time.Millisecond
 	starsPause = 2 * time.Minute
+	starsIntro = 33 * time.Millisecond
 
 	startZoom, startPitch = 24.0, 0.42
 	turnStep              = math.Pi / 16
@@ -26,6 +27,19 @@ const (
 
 // starTick carries its loop number, so a replaced loop dies out.
 type starTick struct{ loop int }
+
+// tap is a part of the screen that a click acts on.
+type tap struct {
+	kind, idx int
+	x0, x1    int // columns, x1 is not included
+	row, rows int // the row, and how many rows follow it
+}
+
+const (
+	tapArea = iota
+	tapYear
+	tapPlanet
+)
 
 type starMap struct {
 	sky    *galaxy
@@ -44,8 +58,10 @@ type starMap struct {
 	idle         time.Duration
 	loop         int
 	every        time.Duration // 0 when the animation is stopped
-	drag         bool
+	drag, moved  bool
 	dragX, dragY int
+	intro        float64 // seconds left of the flight through the stars
+	hits         *[]tap  // what a click does, drawn by the last frame
 }
 
 func newStarMap(sky *galaxy) starMap {
@@ -56,6 +72,8 @@ func newStarMap(sky *galaxy) starMap {
 		zoom:   startZoom,
 		warp:   0.15,
 		every:  starsFast,
+		intro:  introLen,
+		hits:   new([]tap),
 	}
 }
 
@@ -146,7 +164,7 @@ func (s *starMap) wake() tea.Cmd {
 
 func (s starMap) reading() bool { return s.reader.reading != nil || s.reader.sublist != nil }
 
-func (s starMap) Init() tea.Cmd { return starTickAfter(starsFast, s.loop) }
+func (s starMap) Init() tea.Cmd { return starTickAfter(starsIntro, s.loop) }
 
 func (s starMap) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
@@ -168,14 +186,27 @@ func (s starMap) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
+		if s.intro > 0 && msg.String() != "ctrl+c" {
+			s.intro = 0 // any key skips the flight
+			return s, nil
+		}
 		return s.press(msg.String())
 	case tea.MouseClickMsg:
-		s.drag, s.dragX, s.dragY = true, msg.X, msg.Y
+		if s.intro > 0 {
+			s.intro = 0
+		} else if msg.Button == tea.MouseLeft {
+			s.drag, s.moved, s.dragX, s.dragY = true, false, msg.X, msg.Y
+		}
 	case tea.MouseReleaseMsg:
+		if s.drag && !s.moved {
+			return s.click(msg.X, msg.Y)
+		}
 		s.drag = false
 	case tea.MouseMotionMsg:
 		if s.drag {
-			s.rotate(float64(msg.X-s.dragX)*0.04, float64(msg.Y-s.dragY)*0.08)
+			s.moved = s.moved || msg.X != s.dragX || msg.Y != s.dragY
+			// The sky follows the pointer.
+			s.rotate(float64(s.dragX-msg.X)*0.04, float64(msg.Y-s.dragY)*0.08)
 			s.dragX, s.dragY = msg.X, msg.Y
 			return s, s.wake()
 		}
@@ -194,6 +225,11 @@ func (s starMap) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (s starMap) animate(msg starTick) (tea.Model, tea.Cmd) {
 	if msg.loop != s.loop || s.reading() {
 		return s, nil
+	}
+	if s.intro > 0 {
+		s.intro -= starsIntro.Seconds()
+		s.t += starsIntro.Seconds()
+		return s, starTickAfter(starsIntro, s.loop)
 	}
 	s.t += s.every.Seconds()
 	s.idle += s.every
@@ -222,6 +258,32 @@ func (s starMap) arrive() (tea.Model, tea.Cmd) {
 		return s, nil
 	}
 	return s, s.wake()
+}
+
+// click does what the clicked tab, year or planet says. A second click on the
+// selected planet opens it.
+func (s starMap) click(x, y int) (tea.Model, tea.Cmd) {
+	s.drag = false
+	for i := len(*s.hits) - 1; i >= 0; i-- {
+		h := (*s.hits)[i]
+		if x < h.x0 || x >= h.x1 || y != h.row && (y < h.row || y > h.row+h.rows) {
+			continue
+		}
+		switch h.kind {
+		case tapArea:
+			s.travel(h.idx, s.year)
+		case tapYear:
+			s.travel(yearsArea, h.idx)
+		case tapPlanet:
+			if h.idx == s.pick {
+				s.opening = len(s.planets()) > 0
+			} else {
+				s.pick, s.turn, s.tilt = h.idx, 0, 0
+			}
+		}
+		return s, s.wake()
+	}
+	return s, nil
 }
 
 func (s *starMap) rotate(turn, tilt float64) {

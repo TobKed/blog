@@ -112,6 +112,10 @@ func (s starMap) frame() string {
 	if w < 60 || h < 20 {
 		return "Make the terminal larger (60x20). q quits."
 	}
+	if s.intro > 0 {
+		return strings.TrimSuffix(s.flight(), "\n")
+	}
+	*s.hits = (*s.hits)[:0]
 	c := s.camera(w, h)
 	s.nebula(&c)
 	s.stars(&c)
@@ -180,6 +184,10 @@ func (s starMap) frame() string {
 			r += math.Sin(s.t*2) * 0.08
 		}
 		rx := r * b.spot.s
+		if b.i >= 0 {
+			half, tall := max(int(rx)+1, 2), max(int(rx/2), 1)
+			*s.hits = append(*s.hits, tap{kind: tapPlanet, idx: b.i, x0: int(b.spot.x) - half, x1: int(b.spot.x) + half + 1, row: int(b.spot.y+0.5) - tall, rows: 2 * tall})
+		}
 		// The selection has two moons, essays and year summaries have one.
 		moons := 0
 		switch {
@@ -247,6 +255,9 @@ func (s starMap) frame() string {
 		if !covers && at.row >= 0 && at.row < c.rows {
 			taken = append(taken, at)
 			c.text(at.from, at.row, b.label, color)
+			if b.i >= 0 {
+				*s.hits = append(*s.hits, tap{kind: tapPlanet, idx: b.i, x0: at.from, x1: at.to, row: at.row})
+			}
 		}
 	}
 	s.card(&c, planets)
@@ -356,14 +367,18 @@ func (s starMap) card(c *camera, planets []planet) {
 			label, color = "["+name+"]", yellow.at(1)
 		}
 		c.text(col, 0, label, color)
+		*s.hits = append(*s.hits, tap{kind: tapArea, idx: i, x0: col, x1: col + len(label)})
 		col += len(label) + 1
 	}
 	top, dim := c.rows, rgb{2, 2, 3}.at(1)
 	c.text(0, top, strings.Repeat("-", c.w), dim)
-	help := "a/d select"
+	help := "a/d choose"
 	if s.pick < len(planets) {
 		p := planets[s.pick]
-		c.text(2, top+1, clip(p.title, c.w-4), p.color.at(1))
+		c.text(2, top+1, clip(p.title, c.w-22), p.color.at(1))
+		if p.open != nil {
+			c.text(c.w-17, top+1, "[ Enter: read ]", yellow.at(1))
+		}
 		c.text(2, top+2, clip(p.info[0], c.w-4), white.at(0.8))
 		c.text(2, top+3, clip(p.info[1], c.w-4), white.at(0.6))
 		help += " (" + strconv.Itoa(s.pick+1) + "/" + strconv.Itoa(len(planets)) + ")"
@@ -372,9 +387,13 @@ func (s starMap) card(c *camera, planets []planet) {
 		s.timeline(c, top+4)
 		help += "  w/s year"
 	}
-	help += "  enter open  j/l/i/k turn  +/- zoom  q quit"
+	help += "  Enter read  1/2/3 area  drag turn  +/- zoom  q quit"
 	if s.every == 0 {
 		help = "Paused. Press a key."
+	}
+	if s.t < introLen+hintFor && s.every != 0 {
+		hint := "New here? 2 = posts by year, 3 = essays, a/d = next planet, Enter = read"
+		c.text(max((c.w-len(hint))/2, 0), top-1, clip(hint, c.w), yellow.at(1))
 	}
 	c.text(2, c.h-1, clip(help, c.w-3), white.at(0.5))
 }
@@ -390,6 +409,7 @@ func (s starMap) timeline(c *camera, row int) {
 			label, color = "["+s.sky.years[i]+"]", yellow.at(1)
 		}
 		c.text(col, row, label, color)
+		*s.hits = append(*s.hits, tap{kind: tapYear, idx: i, x0: col, x1: col + 6, row: row})
 		col += 7
 	}
 }

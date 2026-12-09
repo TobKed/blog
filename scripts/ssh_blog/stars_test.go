@@ -21,7 +21,9 @@ func testSite(t testing.TB) []post {
 
 func skyAt(t testing.TB, posts []post, w, h int) starMap {
 	m, _ := newStarMap(newGalaxy(posts)).Update(tea.WindowSizeMsg{Width: w, Height: h})
-	return m.(starMap)
+	s := m.(starMap)
+	s.intro = 0
+	return s
 }
 
 func send(s starMap, msg tea.Msg) starMap {
@@ -263,4 +265,78 @@ func TestSceneLimitKeepsTheBlogOpen(t *testing.T) {
 	waitFor(t, start("game"), "Find the gems")
 	waitFor(t, start("stars"), "Too many players")
 	waitFor(t, start(""), "Still readable")
+}
+
+func TestStarsIntro(t *testing.T) {
+	posts := testSite(t)
+	m, _ := newStarMap(newGalaxy(posts)).Update(tea.WindowSizeMsg{Width: 100, Height: 36})
+	s := m.(starMap)
+	s.intro = introLen * 0.3
+	if !strings.Contains(sgr.ReplaceAllString(s.frame(), ""), "B L O G") {
+		t.Fatal("no title in the intro")
+	}
+	for range 200 {
+		s.t += 0.03
+		s.intro -= 0.017
+		s.frame()
+	}
+	s = skyAt(t, posts, 100, 36)
+	s.intro = introLen
+	s = send(s, keyPress("2"))
+	if s.intro != 0 || s.area != homeArea {
+		t.Fatal("a key must only skip the intro")
+	}
+	// The intro ends by itself, then the map flies out.
+	s = skyAt(t, posts, 100, 36)
+	s.intro = 0.05
+	for range 3 {
+		s = send(s, starTick{s.loop})
+	}
+	if s.intro > 0 || s.every == 0 {
+		t.Fatal("intro did not end")
+	}
+}
+
+func TestStarsClick(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	s.warp = 1
+	s.frame()
+	var tab, planet *tap
+	for i, h := range *s.hits {
+		if h.kind == tapArea && h.idx == 2 {
+			tab = &(*s.hits)[i]
+		}
+		if h.kind == tapPlanet && h.idx == 3 {
+			planet = &(*s.hits)[i]
+		}
+	}
+	if tab == nil || planet == nil {
+		t.Fatal("the frame has no click targets")
+	}
+	click := func(s starMap, x, y int) starMap {
+		s = send(s, tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
+		return send(s, tea.MouseReleaseMsg{X: x, Y: y, Button: tea.MouseLeft})
+	}
+	s = click(s, planet.x0, planet.row)
+	if s.pick != 3 || s.opening {
+		t.Fatalf("a click selects, pick %d", s.pick)
+	}
+	s = click(s, planet.x0, planet.row)
+	if !s.opening {
+		t.Fatal("a click on the selection opens it")
+	}
+	s = skyAt(t, posts, 100, 36)
+	s.frame()
+	s = click(s, tab.x0, 0)
+	if s.area != essaysArea {
+		t.Fatal("a click on a tab changes the area")
+	}
+	// A drag turns the view and is no click. The sky follows the pointer.
+	s = send(s, tea.MouseClickMsg{X: 50, Y: 10, Button: tea.MouseLeft})
+	s = send(s, tea.MouseMotionMsg{X: 60, Y: 10})
+	s = send(s, tea.MouseReleaseMsg{X: 60, Y: 10})
+	if s.turn >= 0 || s.pick != 0 {
+		t.Fatalf("drag right must turn the sky right, turn %v", s.turn)
+	}
 }
