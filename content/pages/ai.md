@@ -17,10 +17,12 @@ build:
 - **[affaan-m/ECC](https://github.com/affaan-m/ECC)**: The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.
 - **[andyrewlee/awesome-agent-orchestrators](https://github.com/andyrewlee/awesome-agent-orchestrators)**: A curated list of open-source and source-available tools for orchestrating coding agents.
 - **[odysseus-dev/odysseus](https://github.com/odysseus-dev/odysseus)**: A self-hosted AI workspace for chat, agents, research, documents, email, notes, calendar, and local model workflows.
+- **[terminal-browser](https://terminal-browser.com/)**: A real browser that runs inside your terminal alongside coding agents, with CLI control, element-to-agent sharing, and SSH support.
 
 ## Skills
 
 - **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)**: A skill to stop your coding agent from burying the answer. ADHD-friendly output.
+- **[danyuchn/asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill)**: Claude Code skill repurposing ASD-STE100 Simplified Technical English rules to rewrite ambiguous agent-facing English.
 - **[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)**: Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.
 - **[JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)**: 🪨 why use many token when few token do trick — Claude Code skill that cuts 65% of tokens by talking like caveman.
 - **[kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)**: Agent skills that teach coding agents to use the Obsidian CLI and open formats like Markdown, Bases, and JSON Canvas.
