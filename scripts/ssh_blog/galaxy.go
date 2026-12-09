@@ -21,14 +21,17 @@ type planet struct {
 	saturn       bool
 	open         *post // what Enter shows
 	gate         int   // 1 + the area that Enter flies to, 0 for none
+	year         int   // 1 + the year that Enter opens, 0 for none
 }
 
 // galaxy is the content of the star map, built once and shared by all sessions.
 type galaxy struct {
-	home   []planet // the first is the sun in the middle
-	years  []string
-	byYear [][]planet
-	essays []planet // newest first
+	home        []planet // the first is the sun in the middle
+	years       []string
+	byYear      [][]planet
+	essays      []planet // newest first
+	topics      []planet // the curated topic pages
+	yearPlanets []planet // one planet for each year
 }
 
 var kinds = map[string]struct {
@@ -131,7 +134,30 @@ func newGalaxy(all []post) *galaxy {
 			g.essays = append(g.essays, e)
 		}
 	}
-	g.home = homePlanets(about, links)
+	g.home = homePlanets(about)
+	palette := []rgb{{1, 3, 5}, {2, 5, 4}, {4, 5, 2}, {5, 4, 1}, {5, 2, 3}, {3, 2, 5}}
+	for i, y := range g.years {
+		first := ""
+		if len(g.byYear[i]) > 0 {
+			first = g.byYear[i][0].title
+		}
+		g.yearPlanets = append(g.yearPlanets, planet{
+			label: y, title: y, color: palette[i%len(palette)], radius: 1.2, year: i + 1,
+			info: [2]string{strconv.Itoa(len(g.byYear[i])) + " posts. Enter flies into the year.", "Starts with: " + first},
+		})
+	}
+	if links != nil {
+		topicColors := []rgb{{2, 5, 5}, {5, 4, 1}, {4, 2, 5}, {2, 5, 2}, {5, 2, 2}, {2, 3, 5}}
+		for i, sub := range links.subpages {
+			n := strings.Count(sub.Body, "- **[")
+			g.topics = append(g.topics, planet{
+				label: strings.ToUpper(clip(printable(sub.Title), 14)),
+				title: printable(sub.Title),
+				info:  [2]string{strconv.Itoa(n) + " links", printable(sub.Summary)},
+				color: topicColors[i%len(topicColors)], radius: 1.1, open: &sub,
+			})
+		}
+	}
 	var count int
 	for _, y := range g.byYear {
 		count += len(y)
@@ -142,18 +168,19 @@ func newGalaxy(all []post) *galaxy {
 		{label: "ESSAYS", title: "Essays", color: rgb{3, 5, 2}, radius: 1.5, saturn: true, gate: essaysArea + 1,
 			info: [2]string{strconv.Itoa(len(g.essays)) + " essays, a spiral from the newest down", "Enter flies there."}},
 	}
+	if len(g.topics) > 0 {
+		gates = append(gates, planet{label: "READING LIST", title: "Reading list", color: rgb{2, 5, 5}, radius: 1.5, saturn: true, gate: topicsArea + 1,
+			info: [2]string{strconv.Itoa(len(g.topics)) + " curated topic pages, one planet for each", "Enter flies there."}})
+	}
 	g.home = slices.Insert(g.home, 1, gates...)
 	return g
 }
 
-func homePlanets(about, links *post) []planet {
+func homePlanets(about *post) []planet {
 	sun := planet{label: "ABOUT ME", title: "About me", color: rgb{5, 3, 0}, radius: 2.3, open: about}
 	home := []planet{sun}
 	add := func(label, title, info string, color rgb, open *post) {
 		home = append(home, planet{label: label, title: printable(title), info: [2]string{printable(info), ""}, color: color, radius: 0.85, open: open})
-	}
-	if links != nil {
-		add("links", links.Title, "Curated topic pages", rgb{2, 5, 5}, links)
 	}
 	if about == nil {
 		return home
@@ -181,15 +208,27 @@ func homePlanets(about, links *post) []planet {
 		}
 		add("certs", "Certifications", strconv.Itoa(len(about.Certifications))+" certifications", rgb{4, 4, 5}, card("Certifications", &b))
 	}
-	colors := []rgb{{5, 2, 2}, {4, 4, 4}, {1, 3, 5}, {2, 5, 3}, {5, 4, 2}, {5, 3, 1}, {4, 2, 5}}
-	for i, s := range about.social {
-		url, shown := absURL(s.URL), absURL(s.URL)
-		if addr, ok := strings.CutPrefix(url, "mailto:"); ok {
-			url, shown = addr, "`"+addr+"`" // glamour would print an autolinked address twice
+	if len(about.social) > 0 {
+		var contact, elsewhere strings.Builder
+		for _, s := range about.social {
+			url := absURL(s.URL)
+			if addr, ok := strings.CutPrefix(url, "mailto:"); ok {
+				url = "`" + addr + "`" // glamour would print an autolinked address twice
+			}
+			into := &elsewhere
+			if slices.Contains([]string{"email", "github", "linkedin"}, strings.ToLower(s.Name)) {
+				into = &contact
+			}
+			fmt.Fprintf(into, "- **%s**: %s\n", s.Name, url)
 		}
 		var b strings.Builder
-		b.WriteString(shown + "\n")
-		add(strings.ToLower(s.Name), s.Name, url, colors[i%len(colors)], card(s.Name, &b))
+		if contact.Len() > 0 {
+			b.WriteString("## Contact\n\n" + contact.String() + "\n")
+		}
+		if elsewhere.Len() > 0 {
+			b.WriteString("## Elsewhere\n\n" + elsewhere.String())
+		}
+		add("CONTACT", "Contact", "Email, GitHub, LinkedIn, feeds and other sites", rgb{5, 2, 2}, card("Contact", &b))
 	}
 	return home
 }

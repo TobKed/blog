@@ -12,6 +12,7 @@ const (
 	homeArea = iota
 	yearsArea
 	essaysArea
+	topicsArea
 )
 
 const (
@@ -54,6 +55,7 @@ type starMap struct {
 	warp         float64 // 0..1, planets fly out after a change of area
 	dive         float64 // 0..1, the camera flies to the selection
 	opening      bool
+	inYear       bool    // in the years area: the posts of one year, not the years
 	t            float64 // animation clock in seconds
 	idle         time.Duration
 	loop         int
@@ -83,6 +85,10 @@ func (s starMap) planets() []planet {
 		return s.sky.home
 	case s.area == essaysArea:
 		return s.sky.essays
+	case s.area == topicsArea:
+		return s.sky.topics
+	case s.area == yearsArea && !s.inYear:
+		return s.sky.yearPlanets
 	case s.year < len(s.sky.byYear):
 		return s.sky.byYear[s.year]
 	}
@@ -104,6 +110,9 @@ func (s starMap) position(i, n int) (x, y, z float64) {
 		y = []float64{2.6, -2, 0.4}[i%3]
 	case yearsArea:
 		a, r = float64(i)/float64(n)*2*math.Pi, 11
+	case topicsArea:
+		a, r = float64(i)/float64(n)*2*math.Pi, 9
+		y = []float64{1.2, -1, 0}[i%3]
 	default:
 		return helix(float64(i))
 	}
@@ -258,6 +267,10 @@ func (s starMap) arrive() (tea.Model, tea.Cmd) {
 			s.travel(gate-1, s.year)
 			return s, s.wake()
 		}
+		if year := planets[s.pick].year; year > 0 {
+			s.enterYear(year-1, 0)
+			return s, s.wake()
+		}
 		if planets[s.pick].open != nil {
 			s.reader = s.reader.open(*planets[s.pick].open)
 			return s, nil
@@ -279,7 +292,7 @@ func (s starMap) click(x, y int) (tea.Model, tea.Cmd) {
 		case tapArea:
 			s.travel(h.idx, s.year)
 		case tapYear:
-			s.travel(yearsArea, h.idx)
+			s.enterYear(h.idx, 0)
 		case tapPlanet:
 			if h.idx == s.pick {
 				s.opening = len(s.planets()) > 0
@@ -301,8 +314,17 @@ func (s *starMap) zoomBy(d float64) { s.zoom = min(max(s.zoom+d, 18), 40) }
 
 // travel changes the area or the year.
 func (s *starMap) travel(area, year int) {
-	s.area, s.year, s.pick, s.turn, s.tilt, s.warp = area, year, 0, 0, 0, 0.15
+	s.area, s.year, s.pick, s.turn, s.tilt, s.warp, s.inYear = area, year, 0, 0, 0, 0.15, false
+	if area == yearsArea {
+		s.pick = min(year, max(len(s.sky.years)-1, 0)) // the ring of years starts at this year
+	}
 	_, s.lift = s.goal()
+}
+
+// enterYear flies to the posts of one year.
+func (s *starMap) enterYear(year, pick int) {
+	s.travel(yearsArea, year)
+	s.inYear, s.pick = true, pick
 }
 
 func (s starMap) press(key string) (tea.Model, tea.Cmd) {
@@ -315,33 +337,47 @@ func (s starMap) press(key string) (tea.Model, tea.Cmd) {
 	n := len(s.planets())
 	switch key {
 	case "esc":
-		if s.area != homeArea {
+		switch {
+		case s.area == yearsArea && s.inYear:
+			s.travel(yearsArea, s.year) // back to the ring of years
+		case s.area != homeArea:
 			s.travel(homeArea, s.year)
-			break
+		default:
+			return s, tea.Quit
 		}
-		return s, tea.Quit
 	case "q":
 		return s, tea.Quit
-	case "1", "2", "3":
+	case "1", "2", "3", "4":
 		s.travel(int(key[0]-'1'), s.year)
 	case "a", "left", "d", "right":
-		if n > 0 {
+		back := key == "a" || key == "left"
+		switch {
+		case s.inYear && !back && s.pick == n-1 && s.year < len(s.sky.years)-1:
+			s.enterYear(s.year+1, 0) // on to the next year
+		case s.inYear && back && s.pick == 0 && s.year > 0:
+			s.enterYear(s.year-1, 0)
+			s.pick = max(len(s.planets())-1, 0)
+		case n > 0:
 			by := 1
-			if key == "a" || key == "left" {
+			if back {
 				by = n - 1
 			}
 			s.pick, s.turn, s.tilt = (s.pick+by)%n, 0, 0
 		}
 	case "w", "up", "s", "down":
-		year := s.year + 1
+		from := s.year
+		if s.area == yearsArea && !s.inYear {
+			from = s.pick // the selected year of the ring
+		}
+		year := from + 1
 		if key == "s" || key == "down" {
-			year = s.year - 1
+			year = from - 1
 		}
 		switch {
-		case s.area != yearsArea:
-			s.travel(yearsArea, s.year)
+		case s.area != yearsArea || !s.inYear:
+			s.enterYear(from, 0)
 		case year >= 0 && year < len(s.sky.years):
-			s.travel(yearsArea, year)
+			s.enterYear(year, 0)
 		}
 	case "j":
 		s.rotate(-turnStep, 0)

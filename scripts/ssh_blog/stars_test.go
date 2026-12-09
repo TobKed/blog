@@ -74,7 +74,7 @@ func TestGalaxyContent(t *testing.T) {
 			t.Errorf("%s opens nothing", p.label)
 		}
 	}
-	for _, want := range []string{"ABOUT ME", "links", "talks", "certs", "email", "github", "linkedin"} {
+	for _, want := range []string{"ABOUT ME", "READING LIST", "talks", "certs", "CONTACT"} {
 		if !labels[want] {
 			t.Errorf("no %q on the home map", want)
 		}
@@ -103,15 +103,18 @@ func TestStarsFrameSize(t *testing.T) {
 func TestStarsEveryPlanetRenders(t *testing.T) {
 	posts := testSite(t)
 	s := skyAt(t, posts, 100, 36)
-	for area := range 3 {
+	for area := range 4 {
 		for year := range s.sky.years {
-			s.travel(area, year)
-			for i := range s.planets() {
-				s.pick = i
-				s.settle(1)
-				for _, dive := range []float64{0, 0.5, 0.9} {
-					s.dive = dive
-					s.frame()
+			for _, in := range []bool{false, true} {
+				s.travel(area, year)
+				s.inYear = in
+				for i := range s.planets() {
+					s.pick = i
+					s.settle(1)
+					for _, dive := range []float64{0, 0.5, 0.9} {
+						s.dive = dive
+						s.frame()
+					}
 				}
 			}
 		}
@@ -133,17 +136,21 @@ func TestStarsOpenAndReturn(t *testing.T) {
 	if s.reading() || s.pick != 1 || s.area != essaysArea || s.every != starsFast {
 		t.Fatalf("not back on the same planet: pick %d area %d", s.pick, s.area)
 	}
-	// The links page opens its list of topic pages.
+	// The reading list flies to a ring of topic planets. Each opens its page.
 	s = send(s, keyPress("1"))
-	for s.sky.home[s.pick].label != "links" {
+	for s.sky.home[s.pick].label != "READING LIST" {
 		s = send(s, keyPress("d"))
 	}
 	s = fly(send(s, keyPress("enter")))
-	if s.reader.sublist == nil {
-		t.Fatal("no list of topic pages")
+	if s.area != topicsArea || len(s.sky.topics) == 0 {
+		t.Fatalf("no topic planets, area %d", s.area)
 	}
-	if s = send(s, keyPress("q")); s.reading() {
-		t.Fatal("did not leave the topic pages")
+	s = fly(send(s, keyPress("enter")))
+	if s.reader.reading == nil || s.reader.reading.Title != s.sky.topics[0].open.Title {
+		t.Fatal("did not open the first topic page")
+	}
+	if s = send(s, keyPress("q")); s.reading() || s.area != topicsArea {
+		t.Fatal("did not return to the topic planets")
 	}
 }
 
@@ -360,5 +367,88 @@ func TestStarsGateways(t *testing.T) {
 	s = fly(send(s, keyPress("enter")))
 	if s.area != essaysArea {
 		t.Fatalf("Enter on ESSAYS: area %d", s.area)
+	}
+}
+
+func TestStarsPlanetsCrossYears(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	s.enterYear(0, 0)
+	for range len(s.planets()) {
+		s = send(s, keyPress("d"))
+	}
+	if s.year != 1 || s.pick != 0 {
+		t.Fatalf("d after the last planet: year %d pick %d", s.year, s.pick)
+	}
+	s = send(s, keyPress("a"))
+	if s.year != 0 || s.pick != len(s.planets())-1 {
+		t.Fatalf("a before the first planet: year %d pick %d", s.year, s.pick)
+	}
+	// The end of the newest year wraps to its first planet.
+	s.enterYear(len(s.sky.years)-1, 0)
+	s.pick = len(s.planets()) - 1
+	s = send(s, keyPress("d"))
+	if s.year != len(s.sky.years)-1 || s.pick != 0 {
+		t.Fatal("the newest year must wrap")
+	}
+}
+
+func TestStarsYearPlanets(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	s = send(s, keyPress("2"))
+	if s.inYear || len(s.planets()) != len(s.sky.years) || s.pick != s.year {
+		t.Fatalf("2 must show the ring of years: inYear %v, %d planets", s.inYear, len(s.planets()))
+	}
+	s = send(s, keyPress("a"))
+	want := s.pick
+	s = fly(send(s, keyPress("enter")))
+	if !s.inYear || s.year != want || s.pick != 0 || s.reading() {
+		t.Fatalf("Enter on a year: inYear %v year %d want %d", s.inYear, s.year, want)
+	}
+	s = send(s, keyPress("esc"))
+	if s.inYear || s.area != yearsArea || s.pick != want {
+		t.Fatal("Esc must fly back to the ring of years, on the same year")
+	}
+	s = send(s, keyPress("esc"))
+	if s.area != homeArea {
+		t.Fatal("Esc in the ring must fly home")
+	}
+}
+
+// The selection must not hide below the text card, also at the closest zoom.
+func TestStarsSelectionStaysInView(t *testing.T) {
+	posts := testSite(t)
+	for _, size := range [][2]int{{60, 20}, {100, 36}, {160, 50}} {
+		for _, zoom := range []float64{18, startZoom, 40} {
+			if size[0] < 100 && zoom < startZoom {
+				continue // a planet that fills the whole small window
+			}
+			s := skyAt(t, posts, size[0], size[1])
+			s.zoom, s.warp = zoom, 1
+			for area := range 4 {
+				for _, in := range []bool{false, true} {
+					s.travel(area, len(s.sky.years)-1)
+					s.inYear = in
+					for i := range s.planets() {
+						s.pick = i
+						s.settle(1)
+						s.frame()
+						found := false
+						for _, h := range *s.hits {
+							if h.kind == tapPlanet && h.idx == i {
+								found = true
+								if h.row < 0 || h.row+h.rows > size[1]-6 {
+									t.Fatalf("%v zoom %v area %d inYear %v planet %d: rows %d+%d", size, zoom, area, in, i, h.row, h.rows)
+								}
+							}
+						}
+						if !found {
+							t.Fatalf("%v zoom %v area %d planet %d: not on the screen", size, zoom, area, i)
+						}
+					}
+				}
+			}
+		}
 	}
 }

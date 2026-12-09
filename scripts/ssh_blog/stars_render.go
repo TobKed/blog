@@ -107,6 +107,22 @@ func (s starMap) camera(w, h int) camera {
 	return c
 }
 
+// keepInView moves the scene up when the selected planet comes so near that
+// the text card would cover it.
+func (s starMap) keepInView(c *camera, planets []planet) float64 {
+	if s.pick >= len(planets) {
+		return 0
+	}
+	x, y, z := s.position(s.pick, len(planets))
+	p, ok := c.project(c.view(x*s.warp, y*s.warp, z*s.warp))
+	if !ok {
+		return 0
+	}
+	half := math.Max(planets[s.pick].radius, 1) * 1.45 * p.s / 2
+	over := max(p.y+half+3-float64(c.rows-1), 0)
+	return -min(over, max(p.y-half-1, 0)) // the top of the planet stays in view
+}
+
 func (s starMap) frame() string {
 	w, h := s.width, s.height
 	if w < 60 || h < 20 {
@@ -122,8 +138,9 @@ func (s starMap) frame() string {
 	s.meteor(&c)
 	planets := s.planets()
 	n := len(planets)
+	c.shiftY = s.keepInView(&c, planets)
 	s.orbits(&c, n)
-	if s.area == yearsArea && n > 0 {
+	if s.area == yearsArea && s.inYear && n > 0 {
 		s.belt(&c)
 	}
 
@@ -142,16 +159,24 @@ func (s starMap) frame() string {
 		bodies = append(bodies, b)
 	}
 	if s.area == yearsArea && n > 0 {
-		b := body{planet: planet{label: s.sky.years[s.year], color: rgb{5, 3, 0}, radius: 2.3}, i: -1}
+		label := "YEARS"
+		if s.inYear {
+			label = s.sky.years[s.year]
+		}
+		b := body{planet: planet{label: label, color: rgb{5, 3, 0}, radius: 2.3}, i: -1}
 		b.vx, b.vy, b.vz = c.view(0, 0, 0)
 		bodies = append(bodies, b)
 	}
 	if s.dive > 0 && s.pick < n {
+		base := c.shiftY
+		c.shiftY = 0
 		if f, ok := c.project(bodies[s.pick].vx, bodies[s.pick].vy, bodies[s.pick].vz); ok {
 			c.grow = 1 + s.dive*3
 			mx, my := float64(w)/2, float64(c.rows)/2
 			c.shiftX = mx - (mx+(f.x-mx)*s.dive)*c.grow
-			c.shiftY = my - (c.centerY+(f.y-c.centerY)*s.dive)*c.grow
+			c.shiftY = my - (c.centerY+(f.y-c.centerY)*s.dive)*c.grow + base*(1-s.dive)
+		} else {
+			c.shiftY = base
 		}
 	}
 	for i := range bodies {
@@ -305,6 +330,8 @@ func (s starMap) orbits(c *camera, n int) {
 	case s.area == homeArea:
 		circle(10.5, rgb{1, 2, 4})
 		circle(8, rgb{2, 1, 4})
+	case s.area == topicsArea:
+		circle(9, rgb{2, 4, 4})
 	case s.area == yearsArea:
 		circle(11, rgb{2, 2, 4})
 	default:
@@ -361,7 +388,7 @@ func (s starMap) sphere(c *camera, p spot, r float64, color rgb, vx, vy, vz floa
 // card draws the areas on top and the selection below the scene.
 func (s starMap) card(c *camera, planets []planet) {
 	col := 2
-	for i, name := range []string{"1 HOME", "2 YEARS", "3 ESSAYS"} {
+	for i, name := range []string{"1 HOME", "2 YEARS", "3 ESSAYS", "4 READING"} {
 		label, color := " "+name+" ", white.at(0.6)
 		if i == s.area {
 			label, color = "["+name+"]", yellow.at(1)
@@ -377,7 +404,7 @@ func (s starMap) card(c *camera, planets []planet) {
 		p := planets[s.pick]
 		c.text(2, top+1, clip(p.title, c.w-22), p.color.at(1))
 		switch {
-		case p.gate > 0:
+		case p.gate > 0 || p.year > 0:
 			c.text(c.w-16, top+1, "[ Enter: fly ]", yellow.at(1))
 		case p.open != nil:
 			c.text(c.w-17, top+1, "[ Enter: read ]", yellow.at(1))
@@ -386,20 +413,26 @@ func (s starMap) card(c *camera, planets []planet) {
 		c.text(2, top+3, clip(p.info[1], c.w-4), white.at(0.6))
 		help += " (" + strconv.Itoa(s.pick+1) + "/" + strconv.Itoa(len(planets)) + ")"
 	}
-	if s.area == yearsArea {
+	if s.area == yearsArea && s.inYear {
 		s.timeline(c, top+4)
 		help += "  w/s year"
 	}
-	help += "  Enter read  1/2/3 area  drag turn  +/- zoom  q quit"
+	help += "  Enter read  1-4 area  drag turn  +/- zoom  q quit"
 	if s.every == 0 {
 		help = "Paused. Press a key."
 	}
 	{
+		hintFor := s.area
+		if s.area == yearsArea && !s.inYear {
+			hintFor = 4
+		}
 		hint := []string{
-			"a/d = next planet, Enter = read or fly to YEARS and ESSAYS",
-			"w/s = other year, a/d = next planet, Enter = read, Esc = home",
+			"a/d = next planet, Enter = read or fly to YEARS, ESSAYS and READING LIST",
+			"a/d = next planet, also into the next year, w/s = jump a year, Enter = read, Esc = home",
 			"a/d = next essay, Enter = read, Esc = home",
-		}[s.area]
+			"a/d = next topic, Enter = read, Esc = home",
+			"a/d = next year, Enter = fly into the year, Esc = home",
+		}[hintFor]
 		c.text(max((c.w-len(hint))/2, 0), top-1, clip(hint, c.w), yellow.at(1))
 	}
 	c.text(2, c.h-1, clip(help, c.w-3), white.at(0.5))
