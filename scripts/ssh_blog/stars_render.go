@@ -391,8 +391,12 @@ func (s starMap) card(c *camera, planets []planet) {
 	if s.every == 0 {
 		help = "Paused. Press a key."
 	}
-	if s.t < introLen+hintFor && s.every != 0 {
-		hint := "New here? 2 = posts by year, 3 = essays, a/d = next planet, Enter = read"
+	{
+		hint := []string{
+			"2 = posts by year, 3 = essays, a/d = next planet, Enter = read",
+			"w/s = other year, 1 = home, 3 = essays, a/d = next planet, Enter = read",
+			"1 = home, 2 = years, a/d = next essay, Enter = read",
+		}[s.area]
 		c.text(max((c.w-len(hint))/2, 0), top-1, clip(hint, c.w), yellow.at(1))
 	}
 	c.text(2, c.h-1, clip(help, c.w-3), white.at(0.5))

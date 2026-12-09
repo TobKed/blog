@@ -5,9 +5,6 @@ import "math"
 // introLen is how long the flight through the stars lasts, in seconds.
 const introLen = 3.4
 
-// hintFor is how long the help for new visitors stays, after the intro.
-const hintFor = 14.0
-
 // flight is the intro: the camera flies through the stars and slows down.
 func (s starMap) flight() string {
 	w, h := s.width, s.height
