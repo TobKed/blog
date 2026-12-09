@@ -21,7 +21,6 @@ import (
 	"charm.land/lipgloss/v2"
 	"charm.land/ssh"
 	"charm.land/wish/v2"
-	"charm.land/wish/v2/activeterm"
 	bm "charm.land/wish/v2/bubbletea"
 	"charm.land/wish/v2/logging"
 	gossh "golang.org/x/crypto/ssh"
@@ -221,6 +220,22 @@ func limitScenes(sem chan struct{}) wish.Middleware {
 	}
 }
 
+// needPty rejects sessions without a pty. The server cannot allocate one: ssh
+// asks for a pty only without a command, so a command needs -t.
+func needPty(next ssh.Handler) ssh.Handler {
+	return func(s ssh.Session) {
+		if _, _, ok := s.Pty(); ok {
+			next(s)
+			return
+		}
+		msg := "Requires an active PTY."
+		if name := scene(s); name != "" {
+			msg += " Run: ssh -t ssh.blog.tobked.dev " + name
+		}
+		wish.Fatalln(s, msg)
+	}
+}
+
 // scene names the 3D program that the client asked for, if any.
 func scene(s ssh.Session) string {
 	if cmd := strings.Join(s.Command(), " "); cmd == "game" || cmd == "stars" {
@@ -297,7 +312,7 @@ func newServer(addr, hostKey string, posts []post) (*ssh.Server, error) {
 				return newModel(posts), nil
 			}),
 			limitScenes(make(chan struct{}, maxScenes)),
-			activeterm.Middleware(),
+			needPty,
 			logging.StructuredMiddleware(), // quotes control characters in client-supplied names
 		),
 	)
