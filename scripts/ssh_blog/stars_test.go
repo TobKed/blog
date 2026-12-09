@@ -70,7 +70,7 @@ func TestGalaxyContent(t *testing.T) {
 	labels := map[string]bool{}
 	for _, p := range g.home {
 		labels[p.label] = true
-		if p.open == nil {
+		if p.open == nil && p.gate == 0 {
 			t.Errorf("%s opens nothing", p.label)
 		}
 	}
@@ -338,5 +338,27 @@ func TestStarsClick(t *testing.T) {
 	s = send(s, tea.MouseReleaseMsg{X: 60, Y: 10})
 	if s.turn >= 0 || s.pick != 0 {
 		t.Fatalf("drag right must turn the sky right, turn %v", s.turn)
+	}
+}
+
+func TestStarsGateways(t *testing.T) {
+	posts := testSite(t)
+	s := skyAt(t, posts, 100, 36)
+	s = send(s, keyPress("d"))
+	if s.sky.home[s.pick].label != "YEARS" {
+		t.Fatalf("the first gateway is %q", s.sky.home[s.pick].label)
+	}
+	s = fly(send(s, keyPress("enter")))
+	if s.area != yearsArea || s.reading() || s.every == 0 {
+		t.Fatalf("Enter on YEARS: area %d", s.area)
+	}
+	s = send(s, keyPress("esc"))
+	if s.area != homeArea {
+		t.Fatal("Esc must fly home")
+	}
+	s = send(send(s, keyPress("d")), keyPress("d"))
+	s = fly(send(s, keyPress("enter")))
+	if s.area != essaysArea {
+		t.Fatalf("Enter on ESSAYS: area %d", s.area)
 	}
 }

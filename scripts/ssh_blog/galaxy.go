@@ -20,6 +20,7 @@ type planet struct {
 	radius       float64
 	saturn       bool
 	open         *post // what Enter shows
+	gate         int   // 1 + the area that Enter flies to, 0 for none
 }
 
 // galaxy is the content of the star map, built once and shared by all sessions.
@@ -131,6 +132,17 @@ func newGalaxy(all []post) *galaxy {
 		}
 	}
 	g.home = homePlanets(about, links)
+	var count int
+	for _, y := range g.byYear {
+		count += len(y)
+	}
+	gates := []planet{
+		{label: "YEARS", title: "Posts by year", color: rgb{5, 2, 4}, radius: 1.5, saturn: true, gate: yearsArea + 1,
+			info: [2]string{strconv.Itoa(count) + " posts, one ring of planets for each year", "Enter flies there. Then w/s changes the year."}},
+		{label: "ESSAYS", title: "Essays", color: rgb{3, 5, 2}, radius: 1.5, saturn: true, gate: essaysArea + 1,
+			info: [2]string{strconv.Itoa(len(g.essays)) + " essays, a spiral from the newest down", "Enter flies there."}},
+	}
+	g.home = slices.Insert(g.home, 1, gates...)
 	return g
 }
 

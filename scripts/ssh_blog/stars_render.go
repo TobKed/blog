@@ -376,7 +376,10 @@ func (s starMap) card(c *camera, planets []planet) {
 	if s.pick < len(planets) {
 		p := planets[s.pick]
 		c.text(2, top+1, clip(p.title, c.w-22), p.color.at(1))
-		if p.open != nil {
+		switch {
+		case p.gate > 0:
+			c.text(c.w-16, top+1, "[ Enter: fly ]", yellow.at(1))
+		case p.open != nil:
 			c.text(c.w-17, top+1, "[ Enter: read ]", yellow.at(1))
 		}
 		c.text(2, top+2, clip(p.info[0], c.w-4), white.at(0.8))
@@ -393,9 +396,9 @@ func (s starMap) card(c *camera, planets []planet) {
 	}
 	{
 		hint := []string{
-			"2 = posts by year, 3 = essays, a/d = next planet, Enter = read",
-			"w/s = other year, 1 = home, 3 = essays, a/d = next planet, Enter = read",
-			"1 = home, 2 = years, a/d = next essay, Enter = read",
+			"a/d = next planet, Enter = read or fly to YEARS and ESSAYS",
+			"w/s = other year, a/d = next planet, Enter = read, Esc = home",
+			"a/d = next essay, Enter = read, Esc = home",
 		}[s.area]
 		c.text(max((c.w-len(hint))/2, 0), top-1, clip(hint, c.w), yellow.at(1))
 	}

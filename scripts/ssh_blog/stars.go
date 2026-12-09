@@ -253,9 +253,15 @@ func (s starMap) animate(msg starTick) (tea.Model, tea.Cmd) {
 func (s starMap) arrive() (tea.Model, tea.Cmd) {
 	s.opening, s.dive, s.every, s.drag = false, 0, 0, false
 	s.loop++
-	if planets := s.planets(); s.pick < len(planets) && planets[s.pick].open != nil {
-		s.reader = s.reader.open(*planets[s.pick].open)
-		return s, nil
+	if planets := s.planets(); s.pick < len(planets) {
+		if gate := planets[s.pick].gate; gate > 0 {
+			s.travel(gate-1, s.year)
+			return s, s.wake()
+		}
+		if planets[s.pick].open != nil {
+			s.reader = s.reader.open(*planets[s.pick].open)
+			return s, nil
+		}
 	}
 	return s, s.wake()
 }
@@ -308,7 +314,13 @@ func (s starMap) press(key string) (tea.Model, tea.Cmd) {
 	}
 	n := len(s.planets())
 	switch key {
-	case "q", "esc":
+	case "esc":
+		if s.area != homeArea {
+			s.travel(homeArea, s.year)
+			break
+		}
+		return s, tea.Quit
+	case "q":
 		return s, tea.Quit
 	case "1", "2", "3":
 		s.travel(int(key[0]-'1'), s.year)
