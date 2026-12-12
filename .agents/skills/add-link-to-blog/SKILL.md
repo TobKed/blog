@@ -113,9 +113,15 @@ YouTube video (no snippet or summary):
 In the shortcode title, write double quotes as typographic “ ” and keep no space after `{{<`; otherwise mdformat escapes it to `{{\<`, which breaks the shortcode.
 
 ### Ordering within a monthly post section
-1. Standalone links come first.
+From top to bottom:
+1. Standalone links (articles, product pages, tools with their own site) come first.
 2. Links on a shared sub-topic (e.g. agent orchestration, note-taking) sit next to each other; add a matching link beside its cluster.
-3. Source series (several links with the same prefix, like `Langfuse:` or `DEF CON 34:`) go together at the **end** of the section so one source doesn't dominate the top. Add a series link at the end of its group; add anything else before the series.
+3. Source series (several links with the same prefix, like `Langfuse:` or `DEF CON 34:`) go together after the standalone links, so one source doesn't dominate the top.
+4. GitHub repos (`GitHub - owner/repo`) go together at the very **bottom** of the section. Within that group, keep repos on a shared sub-topic (e.g. several skill packs) next to each other.
+
+Where to insert a new link: a GitHub repo goes at the end of the repo group (or beside its cluster in it); a series link goes at the end of its series; anything else goes before the series and repos.
+
+Exception: a repo stays next to a link it directly belongs with, such as the article announcing or explaining that project, or the project's own homepage. Being on the same broad topic is not enough. When unsure, put it with the repos and mention it in the review.
 
 ### Topic page entries
 Follow `content/pages/AGENTS.md`: `- **[{Title}]({URL})**: {one sentence}`, inserted in case-insensitive alphabetical order by title within the section, replacing `_(No resources yet)_` if present.
