@@ -113,6 +113,14 @@ ______________________________________________________________________
 
 > Start with the problem, not the rack. A homelab is just a small always-on server plus good habits.
 
+### [Safeguard Blog: How to Build a Tiny Data Center at Home: A Secure Homelab Guide](https://safeguard.sh/resources/blog/how-to-build-a-tiny-data-center-at-home-homelab)
+
+> start with one quiet, low power machine (a mini PC or a small used server)
+
+### [Bosscher: What I run on my $10 USD OpenStick homelab](https://blog.bosscher.ch/posts/openstick/)
+
+> For 10 USD you basically get a home server with minimal power usage and zero noise!
+
 ### [Amazon News: An insider look at Amazon's culture and processes](https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes)
 
 > Working Backwards is a systematic way to vet ideas and create new products. Its key tenet is to start by defining the customer experience, then iteratively work backwards from that point until the team achieves clarity of thought around what to build.
@@ -305,14 +313,6 @@ A viral one-shot Claude Artifact presentation on the future of AI and the intell
 
 ## Other stuff
 
-### [Safeguard Blog: How to Build a Tiny Data Center at Home: A Secure Homelab Guide](https://safeguard.sh/resources/blog/how-to-build-a-tiny-data-center-at-home-homelab)
-
-> start with one quiet, low power machine (a mini PC or a small used server)
-
-### [Bosscher: What I run on my $10 USD OpenStick homelab](https://blog.bosscher.ch/posts/openstick/)
-
-> For 10 USD you basically get a home server with minimal power usage and zero noise!
-
 ### [HackerTube: The YouTube videos that Hacker News keeps telling each other to watch](https://hackertube.org/)
 
 > The YouTube videos that Hacker News keeps telling each other to watch.
@@ -399,6 +399,10 @@ A viral one-shot Claude Artifact presentation on the future of AI and the intell
 
 ## 🇵🇱 Polish Corner 🇵🇱
 
+### [devszczepaniak.pl: Czy blogowanie w 2026 roku ma jeszcze sens?](https://devszczepaniak.pl/czy-blogowanie-w-2026-roku-ma-jeszcze-sens/)
+
+> Od momentu upowszechnienia się LLM-ów zasięgi bloga, którego czytasz, spadły o około połowę względem lat sprzed pojawienia się LLM-ów.
+
 ### [Twój AI Second Brain: jak sensownie zacząć? - Mikołaj Abramczuk](https://www.youtube.com/watch?v=VqYS4ChwLRQ)
 
 {{<youtube-lite id="VqYS4ChwLRQ" title="Twój AI Second Brain: jak sensownie zacząć? - Mikołaj Abramczuk">}}
@@ -406,7 +410,3 @@ A viral one-shot Claude Artifact presentation on the future of AI and the intell
 ### [Buduje HOMELAB od ZERA - Co bym kupił? - Michu IT](https://www.youtube.com/watch?v=wKczvgwwFRA)
 
 {{<youtube-lite id="wKczvgwwFRA" title="Buduje HOMELAB od ZERA - Co bym kupił? - Michu IT">}}
-
-### [devszczepaniak.pl: Czy blogowanie w 2026 roku ma jeszcze sens?](https://devszczepaniak.pl/czy-blogowanie-w-2026-roku-ma-jeszcze-sens/)
-
-> Od momentu upowszechnienia się LLM-ów zasięgi bloga, którego czytasz, spadły o około połowę względem lat sprzed pojawienia się LLM-ów.

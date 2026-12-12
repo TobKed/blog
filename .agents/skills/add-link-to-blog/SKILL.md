@@ -47,7 +47,7 @@ It prints each URL in its cleaned form (fragments such as `#install` and trackin
 ### Monthly post
 - Target: `content/post/YYYY_MM_DD_monthname_links.md`, where `DD` is the last day of the current month (e.g. `content/post/2026_03_31_march_links.md`).
 - If it doesn't exist, create it with `make generate_post` (or `python scripts/generate_post.py`) rather than by hand, so front matter and section headers match the template.
-- Pick one section: `## Articles`, `## Productivity`, `## AI`, `## Security`, `## Python`, `## Django`, `## Python libraries`, `## Django libraries`, `## Go`, `## Tools`, `## Cloud`, `## Other stuff`, `## Podcasts`, `## Videos`. YouTube goes under `## Videos`, or `## 🇵🇱 Polish Corner 🇵🇱` if in Polish.
+- Pick one section: `## Articles`, `## Productivity`, `## AI`, `## Security`, `## Python`, `## Django`, `## Python libraries`, `## Django libraries`, `## Go`, `## Tools`, `## Cloud`, `## Other stuff`, `## Podcasts`, `## Videos`. YouTube goes under `## Videos`, or `## 🇵🇱 Polish Corner 🇵🇱` if in Polish. Polish Corner holds both Polish articles/links and Polish videos: put articles and links first, and videos (YouTube) at the end of the section — insert a new article before the first video, and append a new video after the last one.
 
 ### Curated topic pages (be conservative)
 Topic pages are evergreen reference lists, so they should only collect things a reader would still reach for in a year: repositories, tools, skill collections, curated lists, books, and the occasional landmark article or talk. One-off blog posts, news, launch announcements and most videos belong in the monthly post only.
