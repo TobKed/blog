@@ -27,9 +27,16 @@ Below you'll find a mix of articles, links, and resources, some of which tie int
 
 ## Some thoughts
 
-ssh.blog.tobked.dev
+Since I am enjoying living in the terminal I found with there are pretty neatty job offers wher eyou have to ssh in to.
+I recall properly it was herdr hiring via ssh after they got funding.
+Anyway, I've found browsing stuff via terminal as pretty briliant.
+I found this repo for making this kind of `hire` sites:
 
-<https://github.com/sharadregoti/sshire>
+https://github.com/sharadregoti/sshire
+
+After all this inspirations I made ssh version of this blog:
+
+`ssh ssh.blog.tobked.dev`
 
 tested [hunk](https://github.com/modem-dev/hunk) but in the end dropped in favor of [diffnav](https://github.com/dlvhdr/diffnav)
 

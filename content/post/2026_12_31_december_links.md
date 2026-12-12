@@ -43,7 +43,15 @@ ______________________________________________________________________
 
 > After 30+ years of coding the old-fashioned way, I’m extremely enthusiastic and about 100x faster with AI! It has changed my entire workflow, and my life.
 
+### [Microsoft: Freehand: The Bitter Lesson Comes to Agent Harnesses](https://microsoft.github.io/FreeHand/)
+
+> We introduce Freehand, a general-purpose harness built on one rule: give the model a shell, its own memory, and a meter—and let it decide everything else.
+
 ## Security
+
+### [Meta AI: Agents Rule of Two: A Practical Approach to AI Agent Security](https://ai.meta.com/blog/practical-ai-agent-security/)
+
+> At a high level, the Agents Rule of Two states that until robustness research allows us to reliably detect and refuse prompt injection, agents must satisfy no more than two of the following three properties within a session to avoid the highest impact consequences of prompt injection.
 
 ## Python
 
@@ -64,6 +72,22 @@ ______________________________________________________________________
 ## Podcasts
 
 ## Videos
+
+### [Docker made a VM?? (Docker Sandboxes) - NetworkChuck](https://www.youtube.com/watch?v=lOqIh3iZy6U)
+
+{{<youtube-lite id="lOqIh3iZy6U" title="Docker made a VM?? (Docker Sandboxes) - NetworkChuck">}}
+
+### [Why the Ghostty Creator Stopped Using Ghostty | Mitchell Hashimoto](https://www.youtube.com/watch?v=rF50NzSIpik)
+
+{{<youtube-lite id="rF50NzSIpik" title="Why the Ghostty Creator Stopped Using Ghostty | Mitchell Hashimoto">}}
+
+### [I deleted 90% of my harness (And It Got Better) — Philipp Schmid, Google DeepMind](https://www.youtube.com/watch?v=AnUH-wLTizU)
+
+{{<youtube-lite id="AnUH-wLTizU" title="I deleted 90% of my harness (And It Got Better) — Philipp Schmid, Google DeepMind">}}
+
+### [Build a Coding Agent Harness From an Empty Loop — Tejas Kumar, IBM](https://www.youtube.com/watch?v=hUCn9ZnXujQ)
+
+{{<youtube-lite id="hUCn9ZnXujQ" title="Build a Coding Agent Harness From an Empty Loop — Tejas Kumar, IBM">}}
 
 ### [](https://www.youtube.com/watch?v=VIDEO_ID)
 
