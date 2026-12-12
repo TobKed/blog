@@ -14,7 +14,7 @@ tags:
 slug: 2026-november-links
 summary: Interesting stuff from the month
 image: /images/posts/2026/2026_11_xx.jpg
-image_alt: "" # optional: what the cover shows, for screen readers
+image_alt: "Silhouette of a Dutch windmill and church spire against a sunlit golden sky"
 image_caption: "" # optional: line under the cover, e.g. where it was taken or "Photo by …"
 categories:
   - summary
@@ -27,35 +27,75 @@ Below you'll find a mix of articles, links, and resources, some of which tie int
 
 ## Some thoughts
 
-Since I am enjoying living in the terminal I found with there are pretty neatty job offers wher eyou have to ssh in to.
-I recall properly it was herdr hiring via ssh after they got funding.
-Anyway, I've found browsing stuff via terminal as pretty briliant.
-I found this repo for making this kind of `hire` sites:
+### SSH this
 
-https://github.com/sharadregoti/sshire
+I enjoy living in the terminal, and recently I noticed a neat trend: job offers where you apply over SSH.
+If I recall correctly, it was [herdr](https://herdr.dev) that hired this way after getting funding.
+So the idea was simple: do some quick research and make my blog reachable over SSH.
+I found this repo for building these kinds of "hire" sites:
 
-After all this inspirations I made ssh version of this blog:
+<https://github.com/sharadregoti/sshire>
+
+After some tinkering, you can now browse this blog with:
 
 `ssh ssh.blog.tobked.dev`
 
-tested [hunk](https://github.com/modem-dev/hunk) but in the end dropped in favor of [diffnav](https://github.com/dlvhdr/diffnav)
+### Sandboxed agents in Dev Containers
 
-`/insights /goal /simplify` in **claude-code**
+I use Claude Code and Antigravity (`agy`) to fetch info about links and propose where they should go on the blog.
+It would be nice to run them in bypass-permissions mode, but that's not something I want on my main machine.
+So I played with Dev Containers and built a setup that runs `claude` or `agy` in bypass-permissions mode inside a hardened container.
+The risk to my machine isn't zero, but it's close enough that I can let them run without stressing out.
+I also added [ULVim](https://github.com/danielmiessler/ULVim) and some `make` commands, so I can edit the whole blog inside the container. <!-- dup-ok -->
+On top of that, I made a slightly less restrictive version that runs on GitHub Codespaces.
+Building a sandboxed environment was a lot of fun.
 
-simplified technical english skill, inspired by Karpathy mentioning ASD-STE100
+### macOS night mode
 
-devcontainers, github codespaces
+I think (or at least hope) everyone uses their phone in grayscale in the evenings (Bedtime mode on Android; not sure about iOS).
+Since I spend long evenings and nights staring at a screen, I was happy to find it's easy to set up on macOS too.
 
-hackertube.org
+**Set up once**
 
-Grayscale screen toggle on macOS (evening mode)
-⌥⌘F5
+1. System Settings → Accessibility → Color Filters: turn it on, pick Grayscale as the filter type, then turn it off again.
+2. Scroll to the bottom of Accessibility and click Shortcut. Tick Color Filters.
 
-yazi
+**Daily use**
 
-terminal-browser
+- Press ⌥⌘F5 to toggle grayscale on or off.
+- Triple-pressing Touch ID does the same.
+- If more than one item is ticked in Shortcut, ⌥⌘F5 opens a small menu. Pick Color Filters there. To get a direct toggle, tick only Color Filters.
 
-matt-pockock skills
+### AI tooling
+
+After watching [What Claude Code Can Do That You Haven't Tried - Gui Ferreira - NDC Oslo 2026](https://www.youtube.com/watch?v=P3TCZ2xrvbo), I learned about some cool Claude Code commands (or rather re-learned: I knew some of them but never paid much attention). <!-- dup-ok -->
+Try `/focus`, `/simplify`, `/goal`, and the crème de la crème: `/insights`.
+
+From [Karpathy's tweet](https://x.com/karpathy/status/2105819303471976479), I learned about Simplified Technical English (ASD-STE100).
+Now I often ask the agent to rewrite long, elaborate replies in ASD-STE100, and oh my gosh, my life is so much easier.
+It definitely saves me from context overflow (my own, not the model's), so I can focus on brainstorming solutions instead of decoding overcomplicated replies.
+Thanks, Karpathy!
+
+Also thanks to Karpathy for [hackertube.org](https://hackertube.org) (videos recommended on Hacker News), which helps me escape my personal YouTube bubble and find cool stuff to watch. <!-- dup-ok -->
+
+I watched [Watch me ship a 21,000-line feature with mattpocock/skills](https://www.youtube.com/watch?v=jVBlkOF8sHk) and started making better use of [Matt Pocock's skills](https://github.com/mattpocock/skills/tree/main). <!-- dup-ok -->
+While building some tooling, I spent half the time in `/grill-me`, figuring out how the MVP should work.
+It worked surprisingly well, and I'll keep exploring it.
+
+[terminal-browser](https://github.com/zenbu-labs/terminal-browser) is a terminal browser built mainly for coding agents.
+Since I use `herdr`, I can tell Claude Code or other agents to spin up a pane with it, which has been pretty useful.
+It also has an annotation helper, so the agent can easily tell which part of the page I mean.
+
+### Terminal tooling
+
+I usually review git diffs with [delta](https://github.com/dandavison/delta), but I wanted to try something fancier and more AI-friendly. <!-- dup-ok -->
+First I tested [hunk](https://github.com/modem-dev/hunk), but it felt a bit clunky, and the missing option to ignore untracked files was a deal-breaker. <!-- dup-ok -->
+So I switched to [diffnav](https://github.com/dlvhdr/diffnav), and now I watch my diffs with `diffnav -w`.
+Let's see how it goes. I'm trying to keep my setup slim, so I might drop it too.
+
+My awesome workmate Tomas showed me the terminal file manager [yazi](https://github.com/sxyazi/yazi), and I immediately dropped [lf](https://github.com/gokcehan/lf). <!-- dup-ok -->
+(Back in [September 2025](/2025-september-links/) I was eyeing superfile as a replacement, but yazi won.)
+I could never get image previews working in `lf` (Ghostty + zsh); in `yazi`, everything works like a charm.
 
 ______________________________________________________________________
 
