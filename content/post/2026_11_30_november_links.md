@@ -44,10 +44,10 @@ After some tinkering, you can now browse this blog with:
 
 I use Claude Code and Antigravity (`agy`) to fetch info about links and propose where they should go on the blog.
 It would be nice to run them in bypass-permissions mode, but that's not something I want on my main machine.
-So I played with Dev Containers and built a setup that runs `claude` or `agy` in bypass-permissions mode inside a hardened container.
+So I played with [Dev Containers](https://containers.dev/) and built a setup that runs `claude` or `agy` in bypass-permissions mode inside a hardened container.
 The risk to my machine isn't zero, but it's close enough that I can let them run without stressing out.
 I also added [ULVim](https://github.com/danielmiessler/ULVim) and some `make` commands, so I can edit the whole blog inside the container. <!-- dup-ok -->
-On top of that, I made a slightly less restrictive version that runs on GitHub Codespaces.
+On top of that, I made a slightly less restrictive version that runs on [GitHub Codespaces](https://github.com/features/codespaces).
 Building a sandboxed environment was a lot of fun.
 
 ### macOS night mode
