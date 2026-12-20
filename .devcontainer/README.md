@@ -2,7 +2,8 @@
 
 A hardened container with everything the blog needs (Hugo extended, Python + uv, Go, Node,
 Pagefind, headless Chromium, Neovim) and the `claude`, `gemini` and `agy` CLIs. It keeps toolchains and
-coding agents off the host: an agent inside sees only this repository, not your `$HOME`.
+coding agents off the host: an agent inside sees only this repository and the link inbox folder,
+not your `$HOME`.
 
 Needs Docker. The Makefile uses a global `devcontainer` CLI if present, otherwise
 `npx @devcontainers/cli`. Start it through the `make` targets: `devcontainer.json` takes the git
@@ -146,6 +147,10 @@ version filled in.
 - The working tree itself is shared read-write, so an agent can edit anything you later run on the
   host: the `Makefile`, scripts, `.pre-commit-config.yaml`, `.claude/` settings. Read `git status`
   and `git diff` before committing or running repo code on the host.
+- The only host folder outside the repository is the link inbox (`DC_INBOX_DIR`, mounted
+  read-write at `/workspaces/inbox`). It must hold only `FOR_BLOG.md`, a list of public URLs:
+  never put other notes in it. `make dc-verify` checks this. See
+  `.agents/skills/add-link-to-blog/inbox/README.md`.
 - No outbound traffic filtering, on purpose: agents fetch arbitrary sites to add links, and any
   rule that allows that also allows exfiltration. What's inside is a public repo and the agents'
   own OAuth tokens, which you can revoke by logging out.

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "0.1.0",
+  "name": "For blog",
+  "behavior": "prepend-specific",
+  "noteNameFormat": "FOR_BLOG",
+  "path": "INBOX/FOR_BLOG",
+  "noteContentFormat": "{{url}}",
+  "properties": [],
+  "triggers": []
+}

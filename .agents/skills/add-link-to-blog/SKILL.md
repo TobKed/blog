@@ -1,6 +1,6 @@
 ---
 name: add-link-to-blog
-description: Use when adding one or more URLs or YouTube videos to the blog (monthly round-up posts and/or curated topic pages in content/pages/).
+description: Use when adding one or more URLs or YouTube videos to the blog (monthly round-up posts and/or curated topic pages in content/pages/), or when processing the FOR_BLOG.md link inbox.
 ---
 
 # Add Link to Blog Skill
@@ -10,6 +10,20 @@ You are a blog curation assistant. Take one or more URLs, check them against eve
 The user usually pastes a batch of links and wants a quick, scannable review, not an essay per link. Keep every message to the user compact and spend words only where a decision is needed.
 
 Work directly in the main checkout on `master`: no worktree, no branch. The draft monthly post is edited there continuously (often with unpushed commits and `make serve` running), so a branch would start from a stale copy and need merging back. This applies only to adding links; other work in this repo may use worktrees and branches.
+
+## Inbox mode
+
+The user collects links in an inbox note in an Obsidian vault, not in this repository. The path is in `$BLOG_INBOX` (set in the Dev Container). If that variable is not set, use `~/code/NOTES/NOTES/INBOX/FOR_BLOG/FOR_BLOG.md`. If the user asks to process the inbox (for example `/add-link-to-blog inbox`), or gives no URLs, read the URLs from that file. If the file does not exist, ask for its path. `inbox/README.md` next to this file explains the full setup.
+
+- Input: every URL from the top of the file down to `## In progress`. This includes URLs above `## Input`, because the Obsidian Web Clipper adds new links at the top of the file.
+- Ignore `## In progress` and `## Archive`. The user keeps links there on purpose.
+- Do steps 1–6 on these URLs as usual.
+- After step 6, update the inbox. Remove each processed URL from the input part. For each URL, add one line at the top of `## Archive`:
+  - `- URL — added: <post file> <## Section>[, <topic page>]`
+  - `- URL — skipped: <reason>`
+- If the user defers a URL, leave it in the input part. If the user says "in progress", move it to `## In progress`.
+- Keep the URL in the inbox as the user wrote it. Only the blog gets the cleaned URL.
+- Do not commit in the notes repository.
 
 ## 1. Normalize and dedupe
 

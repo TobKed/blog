@@ -20,7 +20,8 @@
     "source=blog-dc-gemini,target=/home/vscode/.gemini,type=volume",
     "source=blog-dc-cache,target=/home/vscode/.cache,type=volume",
     "source=${localWorkspaceFolder}/.git,target=/workspaces/blog/.git,type=bind,readonly",
-    "source=${localEnv:DC_GIT_COMMON_DIR},target=${localEnv:DC_GIT_COMMON_DIR},type=bind,readonly"
+    "source=${localEnv:DC_GIT_COMMON_DIR},target=${localEnv:DC_GIT_COMMON_DIR},type=bind,readonly",
+    "source=${localEnv:DC_INBOX_DIR},target=/workspaces/inbox,type=bind"
   ],
   "appPort": [
     "127.0.0.1:1313:1313",
@@ -34,12 +35,13 @@
     "UV_LINK_MODE": "copy",
     "NPM_CONFIG_UPDATE_NOTIFIER": "false",
     "NPM_CONFIG_CACHE": "/home/vscode/.cache/npm",
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "BLOG_INBOX": "/workspaces/inbox/FOR_BLOG.md"
   },
   "remoteEnv": {
     "SSH_AUTH_SOCK": "",
     "PATH": "/home/vscode/.local/bin:/workspaces/blog/.venv/bin:${containerEnv:PATH}"
   },
-  "initializeCommand": "test -n \"${localEnv:DC_GIT_COMMON_DIR}\" || { echo 'Start this Dev Container with `make dc-up` (or another make dc-* target), not the devcontainer CLI or the editor: the Makefile supplies the git directory to mount. See .devcontainer/README.md.'; exit 1; }",
+  "initializeCommand": "test -n \"${localEnv:DC_GIT_COMMON_DIR}\" && test -d \"${localEnv:DC_INBOX_DIR}\" || { echo 'Start this Dev Container with `make dc-up` (or another make dc-* target), not the devcontainer CLI or the editor: the Makefile supplies the git directory and the link inbox to mount. See .devcontainer/README.md.'; exit 1; }",
   "postCreateCommand": "bash .devcontainer/post-create.sh"
 }

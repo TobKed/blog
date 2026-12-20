@@ -5,6 +5,8 @@ DEVCONTAINER?=$(shell command -v devcontainer 2>/dev/null || echo "npx -y @devco
 HUGO_BIND?=127.0.0.1
 # devcontainer.json mounts it at the same path, so git also works when the checkout is a worktree
 export DC_GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+# the link inbox folder, mounted read-write into the Dev Container (.agents/skills/add-link-to-blog/inbox/README.md)
+export DC_INBOX_DIR ?= $(HOME)/code/NOTES/NOTES/INBOX/FOR_BLOG
 SSH_BLOG_ADDR?=localhost:2222
 
 BASEDIR=$(CURDIR)
@@ -83,6 +85,7 @@ check_dc_ports: check_docker
 
 .PHONY: dc-up
 dc-up: check_dc_ports ## build and start the hardened Dev Container
+	@mkdir -p "$(DC_INBOX_DIR)"
 	$(DEVCONTAINER) up --workspace-folder .
 
 .PHONY: dc-stop
@@ -92,6 +95,7 @@ dc-stop: check_docker ## stop the running Dev Container
 
 .PHONY: dc-rebuild
 dc-rebuild: check_dc_ports ## rebuild the image without cache (updates the agent CLIs) and recreate the Dev Container
+	@mkdir -p "$(DC_INBOX_DIR)"
 	$(DEVCONTAINER) up --workspace-folder . --remove-existing-container --build-no-cache
 	# each no-cache rebuild orphans the previous image and its build cache; they filled Docker's disk
 	docker image prune -f --filter label=dev.tobked.blog.devcontainer

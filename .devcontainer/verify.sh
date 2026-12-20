@@ -25,6 +25,8 @@ check "SSH_AUTH_SOCK is empty" test -z "${SSH_AUTH_SOCK:-}"
 check ".git is read-only" bash -c 'p=$(git rev-parse --git-common-dir)/verify-probe; ! touch "$p" || { rm "$p"; false; }'
 check "git can read the repository" git rev-parse HEAD
 check "/home/vscode/.ssh is not mounted" test ! -d /home/vscode/.ssh
+# the inbox is the only host folder outside the repository; it must hold no other notes
+check "the link inbox holds only FOR_BLOG.md" bash -c '[ -z "$(ls -A /workspaces/inbox | grep -vxE "FOR_BLOG\.md|\.DS_Store")" ]'
 
 hugo_want=$(sed -n 's/^hugo-extended = "\(.*\)"/\1/p' mise.toml)
 check "hugo extended v$hugo_want from mise.toml installed (if not: make dc-rebuild)" bash -c "[ -n '$hugo_want' ] && hugo version | grep -q 'v$hugo_want.*extended'"

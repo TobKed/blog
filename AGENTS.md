@@ -75,6 +75,7 @@ Routes for curating these:
 
 - `scripts/generate_post.py` — scaffolds a new month's post from the template (used by `make generate_post`)
 - The `add-link-to-blog` skill (see "Agent instructions & skills" below; invocable as `/add-link-to-blog`) encodes the workflow (fetch → dedupe across `content/post/` and `content/pages/` → categorize into a monthly post section and any matching curated topic pages in `content/pages/AGENTS.md` → ask user to confirm targets and snippet vs. AI summary → write to the confirmed files) for use directly by an agent.
+- The link inbox — links saved with Obsidian Web Clipper to `FOR_BLOG.md` in the Obsidian vault; `/add-link-to-blog inbox` processes them, also in the Dev Container (see `.agents/skills/add-link-to-blog/inbox/README.md`)
 
 When adding links by hand, match the existing formatting in a recent `*_links.md` post (standard link vs. YouTube video) and `content/pages/AGENTS.md` (for curated topic pages).
 YouTube videos in posts use the theme's `{{<youtube-lite id="…" title="…">}}` shortcode: a click-to-play
