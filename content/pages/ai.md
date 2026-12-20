@@ -47,6 +47,7 @@ build:
 
 - **[Librarian AI](https://www.librarian-ai.com/)**: AI-powered book discovery and reading assistant.
 - **[Regex.ai](https://regex.ai/)**: AI-powered regular expression generator and extractor.
+- **[StrongDM Software Factory](https://factory.strongdm.ai/)**: StrongDM's field notes on non-interactive agentic development: specs, scenarios, validation harnesses and feedback loops.
 
 ## Books
 
