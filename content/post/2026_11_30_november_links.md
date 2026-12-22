@@ -30,30 +30,25 @@ Below you'll find a mix of articles, links, and resources, some of which tie int
 ### SSH this
 
 I enjoy living in the terminal, and recently I noticed a neat trend: job offers where you apply over SSH.
-If I recall correctly, it was [herdr](https://herdr.dev) that hired this way after getting funding.
+If I recall correctly, it was [herdr](https://herdr.dev) (which I use daily, and like a lot) that hired this way after getting funding.
 So the idea was simple: do some quick research and make my blog reachable over SSH.
-I found this repo for building these kinds of "hire" sites:
-
-<https://github.com/sharadregoti/sshire>
-
-After some tinkering, you can now browse this blog with:
+I found this repo ([gh:sharadregoti/sshire](https://github.com/sharadregoti/sshire%3E)) for building these kinds of "hire" sites, and after some tinkering with claude-code you can now browse blog via:
 
 `ssh ssh.blog.tobked.dev`
 
 ### Sandboxed agents in Dev Containers
 
-I use Claude Code and Antigravity (`agy`) to fetch info about links and propose where they should go on the blog.
-It would be nice to run them in bypass-permissions mode, but that's not something I want on my main machine.
-So I played with [Dev Containers](https://containers.dev/) and built a setup that runs `claude` or `agy` in bypass-permissions mode inside a hardened container.
+I use skill in Claude Code and Antigravity (`agy`) to fetch info about links and propose where they should go on the blog.
+It would be nice to run them in _bypass-permissions_ mode to avoid all confirmations prompts but that's not something I want on my main machine. In the end they are just random websites which can derail my agent to do some malicious things.
+I played with [Dev Containers](https://containers.dev/) and built a setup that runs `claude` or `agy` in _bypass-permissions_ mode inside a hardened container.
 The risk to my machine isn't zero, but it's close enough that I can let them run without stressing out.
 I also added [ULVim](https://github.com/danielmiessler/ULVim) and some `make` commands, so I can edit the whole blog inside the container. <!-- dup-ok -->
-On top of that, I made a slightly less restrictive version that runs on [GitHub Codespaces](https://github.com/features/codespaces).
-Building a sandboxed environment was a lot of fun.
+On top of that, I made a slightly less restrictive version that runs on [GitHub Codespaces](https://github.com/features/codespaces). Since we have reproducible apps it is nice idea to have reproducible dev environment.
 
 ### macOS night mode
 
-I think (or at least hope) everyone uses their phone in grayscale in the evenings (Bedtime mode on Android; not sure about iOS).
-Since I spend long evenings and nights staring at a screen, I was happy to find it's easy to set up on macOS too.
+I think (or at least hope) everyone uses their phone in grayscale in the evenings (_Bedtime Mode_ on Android; not sure about iOS).
+Since I spend long evenings and nights staring at a screen, I was happy to find it's easy to set up _Bedtime Mode_ on macOS too.
 
 **Set up once**
 
@@ -68,10 +63,10 @@ Since I spend long evenings and nights staring at a screen, I was happy to find 
 
 ### AI tooling
 
-After watching [What Claude Code Can Do That You Haven't Tried - Gui Ferreira - NDC Oslo 2026](https://www.youtube.com/watch?v=P3TCZ2xrvbo), I learned about some cool Claude Code commands (or rather re-learned: I knew some of them but never paid much attention). <!-- dup-ok -->
-Try `/focus`, `/simplify`, `/goal`, and the crème de la crème: `/insights`.
+After watching [What Claude Code Can Do That You Haven't Tried - Gui Ferreira - NDC Oslo 2026](https://www.youtube.com/watch?v=P3TCZ2xrvbo), I learned (or re-learned) about some cool Claude Code commands. <!-- dup-ok -->
+My favs are: `/focus`, `/simplify`, `/goal`, and the crème de la crème: `/insights`.
 
-From [Karpathy's tweet](https://x.com/karpathy/status/2105819303471976479), I learned about Simplified Technical English (ASD-STE100).
+From [Karpathy's tweet](https://x.com/karpathy/status/2105819303471976479), I learned about Simplified Technical English ([ASD-STE100](https://en.wikipedia.org/wiki/Simplified_Technical_English)).
 Now I often ask the agent to rewrite long, elaborate replies in ASD-STE100, and oh my gosh, my life is so much easier.
 It definitely saves me from context overflow (my own, not the model's), so I can focus on brainstorming solutions instead of decoding overcomplicated replies.
 Thanks, Karpathy!
@@ -82,8 +77,8 @@ I watched [Watch me ship a 21,000-line feature with mattpocock/skills](https://w
 While building some tooling, I spent half the time in `/grill-me`, figuring out how the MVP should work.
 It worked surprisingly well, and I'll keep exploring it.
 
-[terminal-browser](https://github.com/zenbu-labs/terminal-browser) is a terminal browser built mainly for coding agents.
-Since I use `herdr`, I can tell Claude Code or other agents to spin up a pane with it, which has been pretty useful.
+[terminal-browser](https://github.com/zenbu-labs/terminal-browser) is a terminal browser (hah, who could guess) built mainly for coding agents.
+Since I use `herdr`, I can tell agents to spin up a pane with it, which has been pretty useful.
 It also has an annotation helper, so the agent can easily tell which part of the page I mean.
 
 ### Terminal tooling
