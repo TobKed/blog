@@ -12,7 +12,7 @@ tags:
   - month
   - "2026"
 slug: 2026-november-links
-summary: Interesting stuff from the month
+summary: "Blog over SSH, sandboxed agents in Dev Containers, Simplified Technical English, yazi, and grayscale evenings on macOS"
 image: /images/posts/2026/2026_11_xx.jpg
 image_alt: "Silhouette of a Dutch windmill and church spire against a sunlit golden sky"
 image_caption: "" # optional: line under the cover, e.g. where it was taken or "Photo by …"
@@ -31,55 +31,48 @@ Below you'll find a mix of articles, links, and resources, some of which tie int
 
 I enjoy living in the terminal, and recently I noticed a neat trend: job offers where you apply over SSH.
 If I recall correctly, it was [herdr](https://herdr.dev) (which I use daily, and like a lot) that hired this way after getting funding.
-So the idea was simple: do some quick research and make my blog reachable over SSH.
-I found this repo ([gh:sharadregoti/sshire](https://github.com/sharadregoti/sshire%3E)) for building these kinds of "hire" sites, and after some tinkering with claude-code you can now browse blog via:
+So I set myself a small goal: make my blog reachable over SSH.
+I found this repo ([gh:sharadregoti/sshire](https://github.com/sharadregoti/sshire)) for building these kinds of "hire" sites, and after some tinkering with Claude Code you can now browse the blog with:
 
 `ssh ssh.blog.tobked.dev`
 
+Bonus: try `ssh -t ssh.blog.tobked.dev stars` for a 3D star map, or `ssh -t ssh.blog.tobked.dev game` for an ASCII maze.
+
 ### Sandboxed agents in Dev Containers
 
-I use skill in Claude Code and Antigravity (`agy`) to fetch info about links and propose where they should go on the blog.
-It would be nice to run them in _bypass-permissions_ mode to avoid all confirmations prompts but that's not something I want on my main machine. In the end they are just random websites which can derail my agent to do some malicious things.
+I use my `add-link-to-blog` skill in Claude Code and Antigravity (`agy`) to fetch info about links and propose where they should go on the blog.
+It would be nice to run them in _bypass-permissions_ mode to avoid all confirmation prompts, but that's not something I want on my main machine.
+After all, these are random websites, and any of them could prompt-inject my agent into doing something malicious.
 I played with [Dev Containers](https://containers.dev/) and built a setup that runs `claude` or `agy` in _bypass-permissions_ mode inside a hardened container.
-The risk to my machine isn't zero, but it's close enough that I can let them run without stressing out.
+The risk to my machine isn't zero, but it's low enough that I can let them run without stressing out.
 I also added [ULVim](https://github.com/danielmiessler/ULVim) and some `make` commands, so I can edit the whole blog inside the container. <!-- dup-ok -->
-On top of that, I made a slightly less restrictive version that runs on [GitHub Codespaces](https://github.com/features/codespaces). Since we have reproducible apps it is nice idea to have reproducible dev environment.
-
-### macOS night mode
-
-I think (or at least hope) everyone uses their phone in grayscale in the evenings (_Bedtime Mode_ on Android; not sure about iOS).
-Since I spend long evenings and nights staring at a screen, I was happy to find it's easy to set up _Bedtime Mode_ on macOS too.
-
-**Set up once**
-
-1. System Settings → Accessibility → Color Filters: turn it on, pick Grayscale as the filter type, then turn it off again.
-2. Scroll to the bottom of Accessibility and click Shortcut. Tick Color Filters.
-
-**Daily use**
-
-- Press ⌥⌘F5 to toggle grayscale on or off.
-- Triple-pressing Touch ID does the same.
-- If more than one item is ticked in Shortcut, ⌥⌘F5 opens a small menu. Pick Color Filters there. To get a direct toggle, tick only Color Filters.
+On top of that, I made a slightly less restrictive version that runs on [GitHub Codespaces](https://github.com/features/codespaces).
+We already build apps reproducibly, so a reproducible dev environment is the natural next step.
 
 ### AI tooling
 
-After watching [What Claude Code Can Do That You Haven't Tried - Gui Ferreira - NDC Oslo 2026](https://www.youtube.com/watch?v=P3TCZ2xrvbo), I learned (or re-learned) about some cool Claude Code commands. <!-- dup-ok -->
-My favs are: `/focus`, `/simplify`, `/goal`, and the crème de la crème: `/insights`.
+**Claude Code commands.**
+After watching [Gui Ferreira's NDC Oslo talk on Claude Code](https://www.youtube.com/watch?v=P3TCZ2xrvbo), I learned (or re-learned) about some cool Claude Code commands. <!-- dup-ok -->
+My favourites are: `/focus`, `/simplify`, `/goal`, and the crème de la crème: `/insights`.
 
+**Simplified Technical English.**
 From [Karpathy's tweet](https://x.com/karpathy/status/2105819303471976479), I learned about Simplified Technical English ([ASD-STE100](https://en.wikipedia.org/wiki/Simplified_Technical_English)).
 Now I often ask the agent to rewrite long, elaborate replies in ASD-STE100, and oh my gosh, my life is so much easier.
-It definitely saves me from context overflow (my own, not the model's), so I can focus on brainstorming solutions instead of decoding overcomplicated replies.
+It saves me from context overflow (my own, not the model's), so I can focus on brainstorming solutions instead of decoding overcomplicated replies.
 Thanks, Karpathy!
-
 Also thanks to Karpathy for [hackertube.org](https://hackertube.org) (videos recommended on Hacker News), which helps me escape my personal YouTube bubble and find cool stuff to watch. <!-- dup-ok -->
 
+**Grilling with skills.**
 I watched [Watch me ship a 21,000-line feature with mattpocock/skills](https://www.youtube.com/watch?v=jVBlkOF8sHk) and started making better use of [Matt Pocock's skills](https://github.com/mattpocock/skills/tree/main). <!-- dup-ok -->
 While building some tooling, I spent half the time in `/grill-me`, figuring out how the MVP should work.
 It worked surprisingly well, and I'll keep exploring it.
 
+**A browser for agents.**
 [terminal-browser](https://github.com/zenbu-labs/terminal-browser) is a terminal browser (hah, who could guess) built mainly for coding agents.
 Since I use `herdr`, I can tell agents to spin up a pane with it, which has been pretty useful.
 It also has an annotation helper, so the agent can easily tell which part of the page I mean.
+
+![terminal-browser showing the Archives page of this blog](/images/posts/2026/2026_11/terminal_browser.png "terminal-browser showing this blog")
 
 ### Terminal tooling
 
@@ -91,6 +84,24 @@ Let's see how it goes. I'm trying to keep my setup slim, so I might drop it too.
 My awesome workmate Tomas showed me the terminal file manager [yazi](https://github.com/sxyazi/yazi), and I immediately dropped [lf](https://github.com/gokcehan/lf). <!-- dup-ok -->
 (Back in [September 2025](/2025-september-links/) I was eyeing superfile as a replacement, but yazi won.)
 I could never get image previews working in `lf` (Ghostty + zsh); in `yazi`, everything works like a charm.
+
+![yazi in Ghostty with an image preview of this month's cover photo](/images/posts/2026/2026_11/yazi.png "yazi with image preview in Ghostty")
+
+### Grayscale evenings on macOS
+
+I think (or at least hope) everyone uses their phone in grayscale in the evenings (_Bedtime Mode_ on Android; on iOS, Settings → Accessibility → Display & Text Size → Color Filters).
+Since I spend long evenings and nights staring at a screen, I was happy to find it's easy to set up the same grayscale trick on macOS.
+
+**Set up once**
+
+1. System Settings → Accessibility → Color Filters: turn it on, pick Grayscale as the filter type, then turn it off again (this saves Grayscale as the filter).
+2. Scroll to the bottom of Accessibility and click Shortcut. Tick Color Filters.
+
+**Daily use**
+
+- Press ⌥⌘F5 to toggle grayscale on or off.
+- Triple-pressing Touch ID does the same.
+- If more than one item is ticked in Shortcut, ⌥⌘F5 opens a small menu. Pick Color Filters there. To get a direct toggle, tick only Color Filters.
 
 ______________________________________________________________________
 
