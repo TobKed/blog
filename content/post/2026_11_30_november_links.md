@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: Month summary - November 2026
 date: "2026-11-30"
 tags:
@@ -72,7 +72,7 @@ It worked surprisingly well, and I'll keep exploring it.
 Since I use `herdr`, I can tell agents to spin up a pane with it, which has been pretty useful.
 It also has an annotation helper, so the agent can easily tell which part of the page I mean.
 
-![terminal-browser showing the Archives page of this blog](/images/posts/2026/2026_11/terminal_browser.png "terminal-browser showing this blog")
+![Claude Code on the left opens this blog in a terminal-browser pane on the right](/images/posts/2026/2026_11/terminal_browser.png "Claude Code opens this blog in a terminal-browser pane")
 
 ### Terminal tooling
 
