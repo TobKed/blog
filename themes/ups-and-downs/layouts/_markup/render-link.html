@@ -1,0 +1,9 @@
+{{- /* External links open in a new tab; base.css marks them with ↗. Keep href first: roundup.html reads it with a regex. */ -}}
+{{- $ext := and (findRE `^https?://` .Destination 1) (not (strings.HasPrefix .Destination site.BaseURL)) -}}
+<a href="{{ .Destination | safeURL }}"
+  {{- with .Title }} title="{{ . }}"{{ end -}}
+  {{- if $ext }} class="ext" target="_blank" rel="noopener"{{ end -}}
+>
+  {{- with .Text }}{{ . }}{{ end -}}
+</a>
+{{- /* chomp trailing newline */ -}}
