@@ -136,7 +136,7 @@ Some of them are strictly related to the things I did or am currently doing.
 
 ### [Production-ready Docker Containers with uv](https://hynek.me/articles/docker-uv/)
 
-> I’m aware Astral \[\]is working on implementing this feature\](https://github.com/astral-sh/uv/issues/5229), so I fully expect this article to be outdated within days or weeks.
+> I’m aware Astral [is working on implementing this feature](https://github.com/astral-sh/uv/issues/5229), so I fully expect this article to be outdated within days or weeks.
 
 ### [Understanding the Template Method Pattern in Python](https://startcodingnow.com/template-method-design-pattern)
 

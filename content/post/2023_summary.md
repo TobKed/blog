@@ -51,7 +51,7 @@ This has significantly boosted my machine learning development efficiency.
 
 #### Google Cloud and Pycon CZ 2023 presentation
 
-One of the highlights was diving deep into [Google Cloud Platform (GCP)](<(https://cloud.google.com/?hl=en)>) to build a highly scalable application.
+One of the highlights was diving deep into [Google Cloud Platform (GCP)](https://cloud.google.com/?hl=en) to build a highly scalable application. <!-- dup-ok -->
 [CloudRun](https://cloud.google.com/run) streamlined code deployment, while **Cloud SQL** (PostgreSQL) provided a robust and scalable foundation for my app's data.
 [PubSub](https://cloud.google.com/pubsub) messaging became a game-changer, decoupling APIs for independent scaling and boosting overall performance.
 A load balancer added the finishing touch, ensuring smooth traffic distribution and regional optimization.
