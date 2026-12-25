@@ -1,0 +1,10 @@
+{{- /* The local raster image for a path, or "". Context: dict of page and src.
+       "" for remote URLs, SVG and GIF, which are served as they are. */ -}}
+{{- $r := "" -}}
+{{- $u := urls.Parse .src -}}
+{{- if not $u.Host -}}
+    {{- $r = .page.Resources.GetMatch $u.Path -}}
+    {{- if not $r }}{{ $r = resources.Get (strings.TrimPrefix "/" $u.Path) }}{{ end -}}
+{{- end -}}
+{{- if not (and $r (eq $r.ResourceType "image") (not (in (slice "svg" "gif") $r.MediaType.SubType))) }}{{ $r = "" }}{{ end -}}
+{{- return $r -}}

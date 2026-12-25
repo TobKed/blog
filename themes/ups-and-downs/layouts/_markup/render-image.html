@@ -1,11 +1,15 @@
 {{- $src := .Destination -}}
 {{- with .Page.Resources.GetMatch .Destination }}{{ $src = .RelPermalink }}{{ end -}}
+{{- $attrs := "" -}}
+{{- with partial "image-resource.html" (dict "page" .Page "src" .Destination) -}}
+    {{- $attrs = printf ` width="%d" height="%d" srcset="%s" sizes="(max-width: 800px) 100vw, 760px"` .Width .Height (partial "image-srcset.html" .) -}}
+{{- end -}}
 {{- if and .IsBlock .Title -}}
 <figure class="post-figure">
-<img src="{{ $src | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+<img src="{{ $src | safeURL }}"{{ $attrs | safeHTMLAttr }} alt="{{ .PlainText }}" loading="lazy" decoding="async">
 {{- /* escape a leading list, heading or quote marker so the caption stays inline */ -}}
 <figcaption>{{ .Title | replaceRE `^([-+*#>])` `\$1` | replaceRE `^(\d+)([.)])` `$1\$2` | markdownify }}</figcaption>
 </figure>
 {{- else -}}
-<img src="{{ $src | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+<img src="{{ $src | safeURL }}"{{ $attrs | safeHTMLAttr }} alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
 {{- end -}}

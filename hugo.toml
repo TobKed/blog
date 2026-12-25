@@ -13,6 +13,33 @@ buildFuture = true
 # Keep backups and image sources out of public/.
 ignoreFiles = ['(?i)\.(bak|back|psd)$']
 
+# content/images is also mounted as assets, so templates can resize the images.
+# Custom mounts replace the defaults, so the defaults are listed again.
+[[module.mounts]]
+source = 'content'
+target = 'content'
+[[module.mounts]]
+source = 'content/images'
+target = 'assets/images'
+[[module.mounts]]
+source = 'static'
+target = 'static'
+[[module.mounts]]
+source = 'layouts'
+target = 'layouts'
+[[module.mounts]]
+source = 'data'
+target = 'data'
+[[module.mounts]]
+source = 'assets'
+target = 'assets'
+[[module.mounts]]
+source = 'i18n'
+target = 'i18n'
+[[module.mounts]]
+source = 'archetypes'
+target = 'archetypes'
+
 [pagination]
 pagerSize = 10
 

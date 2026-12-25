@@ -1,0 +1,12 @@
+{{- /* WebP srcset for an image resource: 480, 800 and 1200 wide, never wider
+       than the original; the original width is the top candidate below 1200. */ -}}
+{{- $set := slice -}}
+{{- range slice 480 800 1200 -}}
+    {{- if lt . $.Width -}}
+        {{- with $.Resize (printf "%dx webp" .) }}{{ $set = $set | append (printf "%s %dw" .RelPermalink .Width) }}{{ end -}}
+    {{- end -}}
+{{- end -}}
+{{- if le .Width 1200 -}}
+    {{- with .Resize (printf "%dx webp" .Width) }}{{ $set = $set | append (printf "%s %dw" .RelPermalink .Width) }}{{ end -}}
+{{- end -}}
+{{- return delimit $set ", " -}}
