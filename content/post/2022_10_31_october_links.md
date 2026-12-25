@@ -118,7 +118,7 @@ I was not limited with time and had more freedom in going deeper into details.
 
 ### [terminalizer](https://github.com/faressoft/terminalizer)
 
-> Record your terminal and generate animated gif images or share a web player link [terminalizer.com](terminalizer.com).
+> Record your terminal and generate animated gif images or share a web player link [terminalizer.com](https://terminalizer.com).
 
 ### [asciinema](https://github.com/asciinema/asciinema)
 
@@ -140,7 +140,7 @@ I was not limited with time and had more freedom in going deeper into details.
 >
 > Loader.io is a FREE load testing service that allows you to stress test your web-apps & apis with thousands of concurrent connections.
 
-### [Why we're leaving the cloud](alendar.google.com/calendar/u/0/r/week)
+### [Why we're leaving the cloud](https://world.hey.com/dhh/why-we-re-leaving-the-cloud-654b47e0)
 
 > The savings promised in reduced complexity never materialized. So we're making our plans to leave.
 
