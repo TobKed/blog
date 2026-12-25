@@ -1,18 +1,21 @@
 #!/bin/bash
 # one jq for all fields; \x1f as separator, because read merges empty tab fields
 IFS=$'\x1f' read -r MODEL DIR COST PCT DURATION_MS FIVE_H SEVEN_D FIVE_H_RESET SEVEN_D_RESET TRANSCRIPT SESSION EFFORT < <(jq -r '
+  def pct: [numbers | round] | .[0];
+  def at(f): [numbers | strflocaltime(f)] | .[0];
   [.model.display_name, .workspace.current_dir,
-   (.cost.total_cost_usd // 0), ((.context_window.used_percentage // 0) | floor), (.cost.total_duration_ms // 0),
-   .rate_limits.five_hour.used_percentage, .rate_limits.seven_day.used_percentage,
-   .rate_limits.five_hour.resets_at, .rate_limits.seven_day.resets_at,
+   (.cost.total_cost_usd // 0), ((.context_window.used_percentage // 0) | floor), ((.cost.total_duration_ms // 0) | floor),
+   (.rate_limits.five_hour.used_percentage | pct), (.rate_limits.seven_day.used_percentage | pct),
+   (.rate_limits.five_hour.resets_at | at("%H:%M")), (.rate_limits.seven_day.resets_at | at("%a %H:%M")),
    .transcript_path, .session_name, .effort.level]
-  | map(. // "" | tostring | gsub("[\n\u001f]"; " ")) | join("\u001f")')
+  | map(. // "" | tostring | gsub("[\u0000-\u001f\u007f]"; " ")) | join("\u001f")' 2>/dev/null)
+PCT=${PCT:-0} COST=${COST:-0} DURATION_MS=${DURATION_MS:-0}
 
-CYAN='\033[36m'
-GREEN='\033[32m'
-YELLOW='\033[33m'
-RED='\033[31m'
-RESET='\033[0m'
+CYAN=$'\033[36m'
+GREEN=$'\033[32m'
+YELLOW=$'\033[33m'
+RED=$'\033[31m'
+RESET=$'\033[0m'
 
 # Pick bar color based on context usage
 if [ "$PCT" -ge 90 ]; then
@@ -21,7 +24,7 @@ elif [ "$PCT" -ge 70 ]; then
   BAR_COLOR="$YELLOW"
 else BAR_COLOR="$GREEN"; fi
 
-FILLED=$((PCT > 100 ? 10 : PCT / 10))
+FILLED=$((PCT < 0 ? 0 : PCT > 100 ? 10 : PCT / 10))
 EMPTY=$((10 - FILLED))
 printf -v FILL "%${FILLED}s"
 printf -v PAD "%${EMPTY}s"
@@ -33,16 +36,8 @@ SECS=$(((DURATION_MS % 60000) / 1000))
 BRANCH=""
 B=$(git --no-optional-locks -C "$DIR" branch --show-current 2>/dev/null) && BRANCH=" | 🌿 $B"
 
-# BSD date (macOS) takes the epoch with -r; GNU date (Linux, Dev Container) reads a file with -r
-if [[ $OSTYPE == darwin* ]]; then
-  fmt_epoch() { date -r "$1" "+$2"; }
-else
-  fmt_epoch() { date -d "@$1" "+$2"; }
-fi
-
-LIMITS=""
-[ -n "$FIVE_H" ] && LIMITS=" | 5h:$(printf '%.0f' "$FIVE_H")%$([ -n "$FIVE_H_RESET" ] && echo " (r:$(fmt_epoch "$FIVE_H_RESET" '%H:%M'))")"
-[ -n "$SEVEN_D" ] && LIMITS="$LIMITS 7d:$(printf '%.0f' "$SEVEN_D")%$([ -n "$SEVEN_D_RESET" ] && echo " (r:$(fmt_epoch "$SEVEN_D_RESET" '%a %H:%M'))")"
+LIMITS="${FIVE_H:+ | 5h:$FIVE_H%${FIVE_H_RESET:+ (r:$FIVE_H_RESET)}}"
+[ -n "$SEVEN_D" ] && LIMITS+=" 7d:$SEVEN_D%${SEVEN_D_RESET:+ (r:$SEVEN_D_RESET)}"
 
 BUSY=""
 if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ]; then
@@ -55,10 +50,10 @@ if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ]; then
     | [.[] | select(.t == "tool_use" and (.id as $i | $done | index($i) | not))] | length' 2>/dev/null)
   [ "${PENDING:-0}" -gt 0 ] && BUSY=" | ⚙️ ${PENDING}"
   # ponytail: mtime heuristic, an agent silent >2min reads as idle
-  AGENTS=$(find "${TRANSCRIPT%.jsonl}/subagents" -name 'agent-*.jsonl' -mmin -2 2>/dev/null | wc -l | tr -d ' ')
-  [ "${AGENTS:-0}" -gt 0 ] && BUSY="$BUSY | 🤖 ${AGENTS}"
+  AGENTS=$(($(find "${TRANSCRIPT%.jsonl}/subagents" -name 'agent-*.jsonl' -mmin -2 2>/dev/null | wc -l)))
+  [ "$AGENTS" -gt 0 ] && BUSY+=" | 🤖 $AGENTS"
 fi
 
-echo -e "${CYAN}[$MODEL${EFFORT:+ · $EFFORT}]${RESET}$([ -n "$SESSION" ] && echo " 💬 $SESSION") 📁 ${DIR##*/}$BRANCH"
-COST_FMT=$(printf '$%.2f' "$COST")
-echo -e "${BAR_COLOR}${BAR}${RESET} ${PCT}% | ${YELLOW}${COST_FMT}${RESET} | ⏱️ ${MINS}m ${SECS}s${LIMITS}${BUSY}"
+printf -v COST_FMT '$%.2f' "$COST"
+printf '%s\n' "${CYAN}[$MODEL${EFFORT:+ · $EFFORT}]${RESET}${SESSION:+ 💬 $SESSION} 📁 ${DIR##*/}$BRANCH" \
+  "${BAR_COLOR}${BAR}${RESET} ${PCT}% | ${YELLOW}${COST_FMT}${RESET} | ⏱️ ${MINS}m ${SECS}s${LIMITS}${BUSY}"

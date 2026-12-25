@@ -25,6 +25,7 @@ check "SSH_AUTH_SOCK is empty" test -z "${SSH_AUTH_SOCK:-}"
 check ".git is read-only" bash -c 'p=$(git rev-parse --git-common-dir)/verify-probe; ! touch "$p" || { rm "$p"; false; }'
 check "git can read the repository" git rev-parse HEAD
 check "Claude uses the repository status line" test "$(jq -r .statusLine.command "$CLAUDE_CONFIG_DIR/settings.json")" = "bash '/workspaces/blog/.devcontainer/claude/statusline.sh'"
+check "TZ is empty or a known zone (if not: set DC_TZ, then make dc-rebuild)" test -f "/usr/share/zoneinfo/${TZ:-UTC}"
 check "the Claude status line runs" bash -c 'echo "{\"rate_limits\":{\"five_hour\":{\"used_percentage\":5,\"resets_at\":0}}}" | TZ=UTC bash .devcontainer/claude/statusline.sh | grep -qF "5h:5% (r:00:00)"'
 check "/home/vscode/.ssh is not mounted" test ! -d /home/vscode/.ssh
 # the inbox is the only host folder outside the repository; it must hold no other notes

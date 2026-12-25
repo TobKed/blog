@@ -39,9 +39,10 @@ herdr, recognise them.
 
 Claude Code in the container and in a codespace uses the status line in
 `.devcontainer/claude/statusline.sh`; `post-create.sh` sets it in the Claude settings. After you
-change `~/.claude/statusline.sh`, run `make dc-statusline` and commit the copy. Do not link the
-host file to the repository copy: the container can write to the repository, and the host runs
-the status line.
+change `~/.claude/statusline.sh`, run `make dc-statusline` while the container runs, and commit the
+copy. The container writes the copy, because a host write into the repository can follow a symlink
+that the container plants. For the same reason, do not link the host file to the repository copy:
+the host runs the status line.
 
 ## Neovim
 

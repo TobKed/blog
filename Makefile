@@ -8,7 +8,9 @@ export DC_GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-c
 # the link inbox folder, mounted read-write into the Dev Container (.agents/skills/add-link-to-blog/inbox/README.md)
 export DC_INBOX_DIR ?= $(HOME)/code/NOTES/NOTES/INBOX/FOR_BLOG
 # host time zone, so times inside the container (status line reset times) match the host
-export DC_TZ ?= $(shell readlink /etc/localtime 2>/dev/null | sed 's|.*/zoneinfo/||')
+ifndef DC_TZ
+export DC_TZ := $(shell readlink /etc/localtime 2>/dev/null | sed 's|.*/zoneinfo/||')
+endif
 SSH_BLOG_ADDR?=localhost:2222
 
 BASEDIR=$(CURDIR)
@@ -141,11 +143,11 @@ dc-exec: check_docker ## run a command inside the Dev Container (e.g. make dc-ex
 	$(DEVCONTAINER) exec --workspace-folder . bash -c "$$DC_CMD"
 
 .PHONY: dc-statusline
-# the container can plant a symlink in the working tree; cp would then overwrite its host target
-dc-statusline: ## copy the host Claude Code status line (~/.claude/statusline.sh) into the Dev Container config
-	@test ! -L .devcontainer && test ! -L .devcontainer/claude || { echo "Error: .devcontainer/claude is a symlink."; exit 1; }
-	rm -f .devcontainer/claude/statusline.sh
-	cp "$(HOME)/.claude/statusline.sh" .devcontainer/claude/statusline.sh
+# the container writes the copy: a host write into the working tree can follow a symlink that the container plants
+dc-statusline: check_docker ## copy the host Claude Code status line (~/.claude/statusline.sh) into the running Dev Container config
+	@cid=$$(docker ps -q --filter "label=devcontainer.local_folder=$(BASEDIR)"); \
+	[ -n "$$cid" ] || { echo "Error: the Dev Container is not running. Start it with make dc-up."; exit 1; }; \
+	docker exec -i -u vscode -w /workspaces/blog $$cid sh -c 'cat > .devcontainer/claude/statusline.sh' < "$(HOME)/.claude/statusline.sh"
 
 .PHONY: dc-verify
 dc-verify: check_docker ## verify security invariants, toolchains, and tests inside the Dev Container
