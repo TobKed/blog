@@ -110,28 +110,33 @@ dc-clean: check_docker ## remove the Dev Container containers and images of all 
 .PHONY: dc-purge
 # exact volume names, so other blog-dc-* volumes (e.g. backups) survive
 dc-purge: check_docker ## dc-clean, then delete the blog-dc-* volumes (agent logins, venv, caches)
-	@read -r -p "Delete the blog-dc-* volumes? You must log in to Claude and Gemini again. [y/N] " ans; \
+	@read -r -p "Delete the blog-dc-* volumes? You must log in to Claude, Gemini and pi again. [y/N] " ans; \
 	case "$$ans" in y|Y) ;; *) echo "Aborted."; exit 1 ;; esac
 	$(MAKE) dc-clean
-	docker volume ls -q --filter 'name=^blog-dc-(venv|claude|gemini|cache)$$' | xargs -r docker volume rm
+	docker volume ls -q --filter 'name=^blog-dc-(venv|claude|gemini|pi|cache)$$' | xargs -r docker volume rm
 
 .PHONY: dc-shell
 dc-shell: check_docker ## open an interactive shell inside the Dev Container
 	$(DEVCONTAINER) exec --workspace-folder . bash
 
-# herdr recognises agents by process name, so docker runs via a symlink named after the agent
+# herdr recognises agents by process name, so docker runs via a symlink named after the agent.
+# $(1) is the agent CLI, $(2) its arguments.
 define dc_agent
 	@mkdir -p .devcontainer/.bin && ln -sf "$$(command -v docker)" .devcontainer/.bin/$(1)
-	$(DEVCONTAINER) exec --docker-path $(CURDIR)/.devcontainer/.bin/$(1) --workspace-folder . $(1) --dangerously-skip-permissions
+	$(DEVCONTAINER) exec --docker-path $(CURDIR)/.devcontainer/.bin/$(1) --workspace-folder . $(1) $(2)
 endef
 
 .PHONY: dc-claude
 dc-claude: check_docker ## launch Claude Code (YOLO mode) inside the Dev Container
-	$(call dc_agent,claude)
+	$(call dc_agent,claude,--dangerously-skip-permissions)
 
 .PHONY: dc-agy
 dc-agy: check_docker ## launch Antigravity CLI (YOLO mode) inside the Dev Container
-	$(call dc_agent,agy)
+	$(call dc_agent,agy,--dangerously-skip-permissions)
+
+.PHONY: dc-pi
+dc-pi: check_docker ## launch pi (no permission prompts) inside the Dev Container
+	$(call dc_agent,pi)
 
 .PHONY: dc-exec
 dc-exec: export DC_CMD := $(value CMD)
