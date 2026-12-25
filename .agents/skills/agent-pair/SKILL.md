@@ -30,6 +30,7 @@ Split from your own pane, keep your focus, and start each agent in the worktree.
 root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 impl=$(herdr pane split --current --direction right --cwd "$root/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
 rev=$(herdr pane split --current --direction down --cwd "$root/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
+echo "impl=$impl rev=$rev"
 ```
 
 | Kind | Implementer | Reviewer (no edit tools) |
@@ -66,7 +67,7 @@ Work only in this worktree, on branch feat/x. Follow AGENTS.md. Verify the chang
 
 After 3 rounds, stop and report the open findings to the user.
 
-An agent turn can take more than 10 minutes, longer than the limit of your shell tool. Add `--timeout 540000` to each `--wait` command. If it times out, run `herdr agent wait <name> --timeout 540000` again until it returns a state.
+An agent turn can take more than 10 minutes, longer than the limit of your shell tool. Set the timeout of your shell tool to its maximum (600000 ms in Claude Code). Add `--timeout 540000` to each `--wait` command. If it times out, run `herdr agent wait <name> --timeout 540000` again until it returns a state.
 
 After each `--wait`, check the state with `herdr agent get <name>`. If it is `blocked`, read the pane (`herdr agent read <name> --source visible`) before you send more input. Do not answer an approval prompt for the user.
 
@@ -80,7 +81,7 @@ Then report to the user: the PR URL, the number of rounds, what you checked, and
 
 1. Wait for the PR checks. Merge with `gh pr merge <n> --squash`.
 2. Wait for the `master` CI: `gh run list --branch master --commit "$(gh pr view <n> --json mergeCommit -q .mergeCommit.oid)"`, then run `gh run watch <id> --exit-status` for each run.
-3. Close the agents and the panes that you created: `herdr pane close <pane>`.
+3. Close the agents and the panes that you created: `herdr pane close <pane>` with the pane IDs from step 2.
 4. Remove the worktree and the branch, and update `master`:
 
    ```bash
