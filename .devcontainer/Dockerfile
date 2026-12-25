@@ -25,6 +25,8 @@ COPY --from=node:22.23.5-bookworm-slim /usr/local/ /usr/local/
 RUN npm install -g @anthropic-ai/claude-code @google/gemini-cli \
     && node /usr/local/lib/node_modules/@anthropic-ai/claude-code/install.cjs \
     && claude --version \
+    && npm install -g --ignore-scripts @earendil-works/pi-coding-agent \
+    && pi --version \
     && npm cache clean --force
 
 # 3. Hugo Extended, version from mise.toml, checked against the sha256 sums pinned here.
@@ -87,6 +89,7 @@ RUN mkdir -p \
     /workspaces/blog/.venv \
     /home/vscode/.claude \
     /home/vscode/.gemini \
+    /home/vscode/.pi \
     /home/vscode/.cache \
     /home/vscode/go \
     && chown -R vscode:vscode /workspaces /home/vscode /opt/python \

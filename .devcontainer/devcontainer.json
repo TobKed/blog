@@ -18,6 +18,7 @@
     "source=blog-dc-venv,target=/workspaces/blog/.venv,type=volume",
     "source=blog-dc-claude,target=/home/vscode/.claude,type=volume",
     "source=blog-dc-gemini,target=/home/vscode/.gemini,type=volume",
+    "source=blog-dc-pi,target=/home/vscode/.pi,type=volume",
     "source=blog-dc-cache,target=/home/vscode/.cache,type=volume",
     "source=${localWorkspaceFolder}/.git,target=/workspaces/blog/.git,type=bind,readonly",
     "source=${localEnv:DC_GIT_COMMON_DIR},target=${localEnv:DC_GIT_COMMON_DIR},type=bind,readonly",

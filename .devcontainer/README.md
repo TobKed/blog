@@ -1,9 +1,9 @@
 # Dev Container
 
 A hardened container with everything the blog needs (Hugo extended, Python + uv, Go, Node,
-Pagefind, headless Chromium, Neovim) and the `claude`, `gemini` and `agy` CLIs. It keeps toolchains and
-coding agents off the host: an agent inside sees only this repository and the link inbox folder,
-not your `$HOME`.
+Pagefind, headless Chromium, Neovim) and the `claude`, `gemini`, `agy` and `pi` CLIs. It keeps
+toolchains and coding agents off the host: an agent inside sees only this repository and the link
+inbox folder, not your `$HOME`.
 
 Needs Docker. The Makefile uses a global `devcontainer` CLI if present, otherwise
 `npx @devcontainers/cli`. Start it through the `make` targets: `devcontainer.json` takes the git
@@ -16,6 +16,7 @@ directory to mount from the Makefile.
 | `make dc-up`             | build and start the container                                  |
 | `make dc-claude`         | Claude Code inside, permission prompts skipped                 |
 | `make dc-agy`            | Antigravity CLI inside, permission prompts skipped             |
+| `make dc-pi`             | pi inside (pi has no permission prompts)                       |
 | `make dc-shell`          | interactive shell                                              |
 | `make dc-exec CMD="..."` | run one command (pipes and redirects run inside the container) |
 | `make dc-verify`         | check the security invariants, toolchains, build and tests     |
@@ -28,11 +29,11 @@ directory to mount from the Makefile.
 `localhost:1313`, `:1314` and `:2222`. Those host ports are claimed at start, so stop the host
 `make serve` first, and only one container (git worktrees included) runs at a time.
 
-The agent CLIs can't update themselves; `make dc-rebuild` installs their latest. Agent logins and
-caches persist in named volumes (`blog-dc-*`) and survive it and `make dc-clean`; `make dc-purge`
-deletes them. Neither removes the Docker build cache, which all projects share: run
-`docker builder prune` for it.
-`dc-claude` and `dc-agy` run `docker` through a symlink named after the agent
+The agent CLIs can't update themselves; `make dc-rebuild` installs their latest. Agent logins,
+settings and caches persist in named volumes (`blog-dc-*`; pi's login and settings in `blog-dc-pi`,
+at `~/.pi`) and survive it and `make dc-clean`; `make dc-purge` deletes them. Neither removes the
+Docker build cache, which all projects share: run `docker builder prune` for it.
+`dc-claude`, `dc-agy` and `dc-pi` run `docker` through a symlink named after the agent
 (`.devcontainer/.bin/`), so terminal multiplexers that detect agents by process name, such as
 herdr, recognise them.
 
@@ -92,17 +93,17 @@ The security model below does not apply to a codespace:
 
 ## Updating versions
 
-| What                   | Bump it in                    | Then, for the container                                  |
-| ---------------------- | ----------------------------- | -------------------------------------------------------- |
-| Hugo                   | `mise.toml`                   | update the two sha256 sums (below), `make dc-rebuild`    |
-| Python                 | `.python-version`             | `make dc-rebuild`                                        |
-| Python packages        | `requirements.txt`            | `make dc-rebuild`                                        |
-| Pagefind               | `Makefile`                    | nothing                                                  |
-| Go                     | `scripts/ssh_blog/go.mod`     | nothing (Go fetches the toolchain `go.mod` asks for)     |
-| `claude`, `gemini`     | not pinned                    | `make dc-rebuild` installs the latest                    |
-| Node, uv, Go bootstrap | `.devcontainer/Dockerfile`    | `make dc-rebuild`                                        |
-| Neovim                 | `.devcontainer/Dockerfile`    | update the two sha256 sums (below), `make dc-rebuild`    |
-| Neovim plugins         | `.devcontainer/nvim/init.lua` | set the commit of the new tag (below), `make dc-rebuild` |
+| What                     | Bump it in                    | Then, for the container                                  |
+| ------------------------ | ----------------------------- | -------------------------------------------------------- |
+| Hugo                     | `mise.toml`                   | update the two sha256 sums (below), `make dc-rebuild`    |
+| Python                   | `.python-version`             | `make dc-rebuild`                                        |
+| Python packages          | `requirements.txt`            | `make dc-rebuild`                                        |
+| Pagefind                 | `Makefile`                    | nothing                                                  |
+| Go                       | `scripts/ssh_blog/go.mod`     | nothing (Go fetches the toolchain `go.mod` asks for)     |
+| `claude`, `gemini`, `pi` | not pinned                    | `make dc-rebuild` installs the latest                    |
+| Node, uv, Go bootstrap   | `.devcontainer/Dockerfile`    | `make dc-rebuild`                                        |
+| Neovim                   | `.devcontainer/Dockerfile`    | update the two sha256 sums (below), `make dc-rebuild`    |
+| Neovim plugins           | `.devcontainer/nvim/init.lua` | set the commit of the new tag (below), `make dc-rebuild` |
 
 To print the new Neovim sums (replace `X.Y.Z`), then put them in step 5b of the `Dockerfile`:
 
@@ -156,6 +157,8 @@ version filled in.
   own OAuth tokens, which you can revoke by logging out.
 - Prompts are skipped only via `make dc-claude` / `make dc-agy`; plain `claude` and `agy` inside
   the container ask as usual.
+- `pi` never asks for permission, with or without `make dc-pi`: it runs every tool call it
+  decides on, so the container is its only boundary.
 
 Not run inside: `scripts/test_links` (its Selenium Chrome sandbox can't start without
 capabilities), Docker-based targets and deploys.
