@@ -24,9 +24,10 @@ Run this only inside herdr (`test "$HERDR_ENV" = 1`). Use the `herdr` skill if i
 
 ## 2. Start the agents
 
-Split from your own pane, keep your focus, and start each agent in the worktree:
+Split from your own pane, keep your focus, and start each agent in the worktree. Shell variables do not persist between tool calls, so run the split and the start commands in one call:
 
 ```bash
+root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 impl=$(herdr pane split --current --direction right --cwd "$root/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
 rev=$(herdr pane split --current --direction down --cwd "$root/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
 ```
@@ -65,7 +66,7 @@ Work only in this worktree, on branch feat/x. Follow AGENTS.md. Verify the chang
 
 After 3 rounds, stop and report the open findings to the user.
 
-An agent turn can take more than 10 minutes, longer than the limit of your shell tool. Run each `--wait` command in the background (or with `--timeout` below the tool limit), then run `herdr agent wait <name> --until idle --until done --until blocked` until it returns.
+An agent turn can take more than 10 minutes, longer than the limit of your shell tool. Add `--timeout 540000` to each `--wait` command. If it times out, run `herdr agent wait <name> --timeout 540000` again until it returns a state.
 
 After each `--wait`, check the state with `herdr agent get <name>`. If it is `blocked`, read the pane (`herdr agent read <name> --source visible`) before you send more input. Do not answer an approval prompt for the user.
 
@@ -78,12 +79,13 @@ Then report to the user: the PR URL, the number of rounds, what you checked, and
 ## 6. Merge and clean up (only when the user asks)
 
 1. Wait for the PR checks. Merge with `gh pr merge <n> --squash`.
-2. Wait for the `master` CI: `gh run list --branch master --commit "$(gh pr view <n> --json mergeCommit -q .mergeCommit.oid)"`, then `gh run watch <id> --exit-status`.
+2. Wait for the `master` CI: `gh run list --branch master --commit "$(gh pr view <n> --json mergeCommit -q .mergeCommit.oid)"`, then run `gh run watch <id> --exit-status` for each run.
 3. Close the agents and the panes that you created: `herdr pane close <pane>`.
 4. Remove the worktree and the branch, and update `master`:
 
    ```bash
+   root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
    git worktree remove "$root/.worktrees/x"
    git branch -D feat/x    # a squash merge needs -D; first check that master has the content
-   git pull --ff-only origin master
+   git -C "$root" pull --ff-only origin master
    ```
