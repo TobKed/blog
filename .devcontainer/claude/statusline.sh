@@ -1,17 +1,12 @@
 #!/bin/bash
-input=$(cat)
-
-MODEL=$(echo "$input" | jq -r '.model.display_name')
-DIR=$(echo "$input" | jq -r '.workspace.current_dir')
-COST=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
-PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
-DURATION_MS=$(echo "$input" | jq -r '.cost.total_duration_ms // 0')
-FIVE_H=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-SEVEN_D=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-FIVE_H_RESET=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
-SEVEN_D_RESET=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
-TRANSCRIPT=$(echo "$input" | jq -r '.transcript_path // empty')
-SESSION=$(echo "$input" | jq -r '.session_name // empty')
+# one jq for all fields; \x1f as separator, because read merges empty tab fields
+IFS=$'\x1f' read -r MODEL DIR COST PCT DURATION_MS FIVE_H SEVEN_D FIVE_H_RESET SEVEN_D_RESET TRANSCRIPT SESSION EFFORT < <(jq -r '
+  [.model.display_name, .workspace.current_dir,
+   (.cost.total_cost_usd // 0), ((.context_window.used_percentage // 0) | floor), (.cost.total_duration_ms // 0),
+   .rate_limits.five_hour.used_percentage, .rate_limits.seven_day.used_percentage,
+   .rate_limits.five_hour.resets_at, .rate_limits.seven_day.resets_at,
+   .transcript_path, .session_name, .effort.level]
+  | map(. // "" | tostring | gsub("[\n\u001f]"; " ")) | join("\u001f")')
 
 CYAN='\033[36m'
 GREEN='\033[32m'
@@ -26,7 +21,7 @@ elif [ "$PCT" -ge 70 ]; then
   BAR_COLOR="$YELLOW"
 else BAR_COLOR="$GREEN"; fi
 
-FILLED=$((PCT / 10))
+FILLED=$((PCT > 100 ? 10 : PCT / 10))
 EMPTY=$((10 - FILLED))
 printf -v FILL "%${FILLED}s"
 printf -v PAD "%${EMPTY}s"
@@ -36,10 +31,14 @@ MINS=$((DURATION_MS / 60000))
 SECS=$(((DURATION_MS % 60000) / 1000))
 
 BRANCH=""
-git --no-optional-locks -C "$DIR" rev-parse --git-dir >/dev/null 2>&1 && BRANCH=" | 🌿 $(git --no-optional-locks -C "$DIR" branch --show-current 2>/dev/null)"
+B=$(git --no-optional-locks -C "$DIR" branch --show-current 2>/dev/null) && BRANCH=" | 🌿 $B"
 
-# BSD date (macOS) takes the epoch with -r, GNU date (Linux, Dev Container) with -d @
-fmt_epoch() { date -r "$1" "+$2" 2>/dev/null || date -d "@$1" "+$2"; }
+# BSD date (macOS) takes the epoch with -r; GNU date (Linux, Dev Container) reads a file with -r
+if [[ $OSTYPE == darwin* ]]; then
+  fmt_epoch() { date -r "$1" "+$2"; }
+else
+  fmt_epoch() { date -d "@$1" "+$2"; }
+fi
 
 LIMITS=""
 [ -n "$FIVE_H" ] && LIMITS=" | 5h:$(printf '%.0f' "$FIVE_H")%$([ -n "$FIVE_H_RESET" ] && echo " (r:$(fmt_epoch "$FIVE_H_RESET" '%H:%M'))")"
@@ -60,7 +59,6 @@ if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ]; then
   [ "${AGENTS:-0}" -gt 0 ] && BUSY="$BUSY | 🤖 ${AGENTS}"
 fi
 
-EFFORT=$(echo "$input" | jq -r '.effort.level // empty')
 echo -e "${CYAN}[$MODEL${EFFORT:+ · $EFFORT}]${RESET}$([ -n "$SESSION" ] && echo " 💬 $SESSION") 📁 ${DIR##*/}$BRANCH"
 COST_FMT=$(printf '$%.2f' "$COST")
 echo -e "${BAR_COLOR}${BAR}${RESET} ${PCT}% | ${YELLOW}${COST_FMT}${RESET} | ⏱️ ${MINS}m ${SECS}s${LIMITS}${BUSY}"

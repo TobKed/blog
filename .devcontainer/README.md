@@ -88,6 +88,7 @@ The default configuration operates only on your computer, through `make`. The `b
 configuration uses the same image. In the codespace, run `make serve`, `claude` and the other
 commands directly. The `make dc-*` targets and `.devcontainer/verify.sh` are only for the local
 container.
+A codespace runs in UTC, so the status line shows the reset times in UTC.
 
 The security model below does not apply to a codespace:
 

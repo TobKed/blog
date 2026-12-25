@@ -141,8 +141,11 @@ dc-exec: check_docker ## run a command inside the Dev Container (e.g. make dc-ex
 	$(DEVCONTAINER) exec --workspace-folder . bash -c "$$DC_CMD"
 
 .PHONY: dc-statusline
+# the container can plant a symlink in the working tree; cp would then overwrite its host target
 dc-statusline: ## copy the host Claude Code status line (~/.claude/statusline.sh) into the Dev Container config
-	cp $(HOME)/.claude/statusline.sh .devcontainer/claude/statusline.sh
+	@test ! -L .devcontainer && test ! -L .devcontainer/claude || { echo "Error: .devcontainer/claude is a symlink."; exit 1; }
+	rm -f .devcontainer/claude/statusline.sh
+	cp "$(HOME)/.claude/statusline.sh" .devcontainer/claude/statusline.sh
 
 .PHONY: dc-verify
 dc-verify: check_docker ## verify security invariants, toolchains, and tests inside the Dev Container
