@@ -19,7 +19,7 @@
                 {{ range . }}{{ $p := . }}
                     <a class="home-back__item" href="{{ .RelPermalink }}">
                         {{ with partial "cover-url.html" . }}
-                            {{ partial "cover-img.html" (dict "page" $p "class" "home-back__img" "decorative" true "box" (slice 300 400)) }}
+                            {{ partial "cover-img.html" (dict "page" $p "class" "home-back__img" "decorative" true "box" (slice 300 400) "fill" true) }}
                         {{ else }}
                             <span class="photo home-back__img home-back__ph" aria-hidden="true"></span>
                         {{ end }}

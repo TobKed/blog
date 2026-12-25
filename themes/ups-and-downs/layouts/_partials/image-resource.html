@@ -1,9 +1,9 @@
-{{- /* The local raster image for a path, or "". Context: dict of page and src.
+{{- /* The local raster image for a path, or "". Context: dict of src and optional page.
        "" for remote URLs, SVG and GIF, which are served as they are. */ -}}
 {{- $r := "" -}}
 {{- $u := urls.Parse .src -}}
 {{- if not $u.Host -}}
-    {{- $r = .page.Resources.GetMatch $u.Path -}}
+    {{- with .page }}{{ $r = .Resources.GetMatch $u.Path }}{{ end -}}
     {{- if not $r }}{{ $r = resources.Get (strings.TrimPrefix "/" $u.Path) }}{{ end -}}
 {{- end -}}
 {{- if not (and $r (eq $r.ResourceType "image") (not (in (slice "svg" "gif") $r.MediaType.SubType))) }}{{ $r = "" }}{{ end -}}

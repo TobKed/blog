@@ -2,7 +2,11 @@
 {{- with .where }}{{ $meta = $meta | append . }}{{ end -}}
 {{- with .when }}{{ $meta = $meta | append (string .) }}{{ end -}}
 {{- with .image -}}
-    <img {{ if eq site.Params.coverImages.default "hidden" }}data-src{{ else }}src{{ end }}="{{ . | relURL }}" alt="{{ $.alt | default "" }}" class="photo talk__img" loading="lazy">
+    {{- $hidden := eq site.Params.coverImages.default "hidden" }}{{ $attrs := "" -}}
+    {{- with partial "image-resource.html" (dict "src" .) -}}
+        {{- $attrs = printf ` width="%d" height="%d" %s="%s" sizes="(max-width: 640px) 100vw, 600px"` .Width .Height (cond $hidden "data-srcset" "srcset") (partial "image-srcset.html" .) -}}
+    {{- end -}}
+    <img {{ if $hidden }}data-src{{ else }}src{{ end }}="{{ . | relURL }}"{{ $attrs | safeHTMLAttr }} alt="{{ $.alt | default "" }}" class="photo talk__img" loading="lazy">
 {{- end -}}
 <span class="talk__title">{{ .title }}</span>
 {{- with $meta }}<span class="talk__meta">{{ delimit . " · " }}</span>{{ end -}}
