@@ -11,7 +11,8 @@ Run this only inside herdr (`test "$HERDR_ENV" = 1`). Use the `herdr` skill if i
 
 ## 1. Prepare
 
-- Agree on the task, the branch name (for example `feat/x`) and the agent kind (`claude` or `pi`) with the user. Default: the kind that you are.
+- Agree on the task, the branch name (for example `feat/x`) and the kind of each agent with the user, for example `/agent-pair implementer=pi reviewer=claude <task>`. Each kind is `claude` or `pi`. Default for each role: the kind that you are.
+- For an important change, recommend a different kind for the reviewer. A different model finds different problems.
 - Create a worktree from an up-to-date `master`:
 
   ```bash
@@ -33,7 +34,9 @@ rev=$(herdr pane split --current --direction down --cwd "$PWD/.worktrees/x" --no
 | pi | `herdr agent start impl-x --kind pi --pane $impl -- --approve` | `herdr agent start rev-x --kind pi --pane $rev -- --approve --exclude-tools edit,write` |
 | claude | `herdr agent start impl-x --kind claude --pane $impl -- --permission-mode auto` | `herdr agent start rev-x --kind claude --pane $rev -- --permission-mode auto --disallowedTools Edit,Write` |
 
-- pi asks no permission. It runs any command with the user's credentials.
+Use the row of the kind that you chose for each role.
+
+- pi asks no permission. A role that runs pi can run any command with the user's credentials.
 - Claude stops at the project `ask` rules for `git commit`, `git merge` and `git push`. Only the user can answer these prompts. Tell the user when a pane is `blocked` on one.
 
 ## 3. Implement
