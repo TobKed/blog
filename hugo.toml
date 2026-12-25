@@ -11,7 +11,7 @@ theme = 'ups-and-downs'
 buildFuture = true
 
 # Keep backups and image sources out of public/.
-ignoreFiles = ['\.bak$', '\.back$', '\.psd$']
+ignoreFiles = ['(?i)\.(bak|back|psd)$']
 
 [pagination]
 pagerSize = 10
