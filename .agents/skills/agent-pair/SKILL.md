@@ -13,11 +13,13 @@ Run this only inside herdr (`test "$HERDR_ENV" = 1`). Use the `herdr` skill if i
 
 - Agree on the task, the branch name (for example `feat/x`) and the kind of each agent with the user, for example `/agent-pair implementer=pi reviewer=claude <task>`. Each kind is `claude` or `pi`. Default for each role: the kind that you are.
 - For an important change, recommend a different kind for the reviewer. A different model finds different problems.
-- Create a worktree from an up-to-date `master`:
+- Create a worktree from an up-to-date `master`. Copy the local Claude settings, because `git worktree add` does not copy untracked files:
 
   ```bash
+  root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
   git fetch -q origin master
-  git worktree add -b feat/x .worktrees/x origin/master
+  git worktree add -b feat/x "$root/.worktrees/x" origin/master
+  [ -f "$root/.claude/settings.local.json" ] && cp "$root/.claude/settings.local.json" "$root/.worktrees/x/.claude/"
   ```
 
 ## 2. Start the agents
@@ -25,19 +27,20 @@ Run this only inside herdr (`test "$HERDR_ENV" = 1`). Use the `herdr` skill if i
 Split from your own pane, keep your focus, and start each agent in the worktree:
 
 ```bash
-impl=$(herdr pane split --current --direction right --cwd "$PWD/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
-rev=$(herdr pane split --current --direction down --cwd "$PWD/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
+impl=$(herdr pane split --current --direction right --cwd "$root/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
+rev=$(herdr pane split --current --direction down --cwd "$root/.worktrees/x" --no-focus | jq -r .result.pane.pane_id)
 ```
 
-| Kind | Implementer | Reviewer (read-only) |
+| Kind | Implementer | Reviewer (no edit tools) |
 |---|---|---|
 | pi | `herdr agent start impl-x --kind pi --pane $impl -- --approve` | `herdr agent start rev-x --kind pi --pane $rev -- --approve --exclude-tools edit,write` |
-| claude | `herdr agent start impl-x --kind claude --pane $impl -- --permission-mode auto` | `herdr agent start rev-x --kind claude --pane $rev -- --permission-mode auto --disallowedTools Edit,Write` |
+| claude | `herdr agent start impl-x --kind claude --pane $impl -- --permission-mode auto` | `herdr agent start rev-x --kind claude --pane $rev -- --permission-mode auto --disallowedTools Edit,Write,NotebookEdit` |
 
 Use the row of the kind that you chose for each role.
 
 - pi asks no permission. A role that runs pi can run any command with the user's credentials.
-- Claude stops at the project `ask` rules for `git commit`, `git merge` and `git push`. Only the user can answer these prompts. Tell the user when a pane is `blocked` on one.
+- The reviewer keeps `bash`. Only its prompt stops changes to the repository.
+- Claude stops at the `ask` rules in `.claude/settings.local.json` for `git commit`, `git merge` and `git push`. Only the user can answer these prompts. Tell the user when a pane is `blocked` on one.
 
 ## 3. Implement
 
@@ -49,16 +52,20 @@ Work only in this worktree, on branch feat/x. Follow AGENTS.md. Verify the chang
 
 ## 4. Review loop (at most 3 rounds)
 
-1. Send the review:
+1. Run `rm -f /tmp/review-x.md`. Then send the review:
 
    ```bash
    herdr agent prompt rev-x "Review the PR of branch feat/x against this task: <task>
    Use gh pr view, gh pr diff and gh pr checks. Do not change the repository.
-   Write the actionable findings to /tmp/review-x.md, each marked 'must fix' or 'minor'. If there are none, the first line must be: No findings." --wait
+   Write the actionable findings with bash to /tmp/review-x.md, each marked 'must fix' or 'minor'. If there are none, the first line must be: No findings." --wait
    ```
 
-2. Read `/tmp/review-x.md`. Use a file because a pane keeps only a short history.
+2. Make sure that `/tmp/review-x.md` exists, then read it. Use a file because a pane keeps only a short history.
 3. If there are findings, send the real ones to the implementer: "Fix these findings: … Commit and push." `--wait`. Then repeat from step 1.
+
+After 3 rounds, stop and report the open findings to the user.
+
+An agent turn can take more than 10 minutes, longer than the limit of your shell tool. Run each `--wait` command in the background (or with `--timeout` below the tool limit), then run `herdr agent wait <name> --until idle --until done --until blocked` until it returns.
 
 After each `--wait`, check the state with `herdr agent get <name>`. If it is `blocked`, read the pane (`herdr agent read <name> --source visible`) before you send more input. Do not answer an approval prompt for the user.
 
@@ -71,12 +78,12 @@ Then report to the user: the PR URL, the number of rounds, what you checked, and
 ## 6. Merge and clean up (only when the user asks)
 
 1. Wait for the PR checks. Merge with `gh pr merge <n> --squash`.
-2. Wait for the `master` CI: `gh run list --branch master --limit 3`, then `gh run watch <id> --exit-status`.
+2. Wait for the `master` CI: `gh run list --branch master --commit "$(gh pr view <n> --json mergeCommit -q .mergeCommit.oid)"`, then `gh run watch <id> --exit-status`.
 3. Close the agents and the panes that you created: `herdr pane close <pane>`.
 4. Remove the worktree and the branch, and update `master`:
 
    ```bash
-   git worktree remove .worktrees/x
+   git worktree remove "$root/.worktrees/x"
    git branch -D feat/x    # a squash merge needs -D; first check that master has the content
    git pull --ff-only origin master
    ```
