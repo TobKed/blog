@@ -32,8 +32,8 @@ Build/serve (via Makefile, wraps `hugo`):
 Pre-commit (black, isort, mdformat, trailing-whitespace, etc.) runs in CI on every push/PR — run `pre-commit run --all-files` locally before committing if unsure.
 
 Deployment is handled by GitHub Actions (`.github/workflows/main.yml`): pre-commit checks run
-always; the `build` job runs on push to `master`, builds with Hugo, generates the pagefind index,
-and publishes `public/` to `gh-pages` via `peaceiris/actions-gh-pages` (CNAME `blog.tobked.dev`).
+always; the `build` job runs `make publish` on pull requests and pushes, then checks internal links and local files in `public/` offline with `lychee` (no external requests);
+only on push to `master` it publishes `public/` to `gh-pages` via `peaceiris/actions-gh-pages` (CNAME `blog.tobked.dev`).
 Analytics is cookieless Umami Cloud, configured under `[params.umami]` in `hugo.toml`. A second workflow
 (`test-links` / `scripts/test_links/`) is manually triggered to crawl the live site and check for
 broken links (two-phase: fast `requests` pass, then `selenium` re-check of failures).

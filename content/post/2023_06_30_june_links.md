@@ -132,7 +132,7 @@ It is very rewarding when you see that an app scales well and handles traffic pe
 
 ## Tools
 
-### [HariSekhon/SQL-scripts](git.io/SQL)
+### [HariSekhon/SQL-scripts](https://github.com/HariSekhon/SQL-scripts)
 
 > 100+ SQL Scripts - PostgreSQL, MySQL, Google BigQuery, MariaDB, AWS Athena. DevOps / DBA / Analytics / performance engineering. Google BigQuery ML machine learning classification.
 
