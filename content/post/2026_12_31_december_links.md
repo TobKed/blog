@@ -39,6 +39,10 @@ ______________________________________________________________________
 
 > The idea of such a library was popularized by the Argentine writer Jorge Luis Borges in his 1941 short story, The Library of Babel. It’s strangely become more relevant with time; originally regarded as a metaphor for the universe, and later for the Information Age, the Library has recently become an even apter metaphor for the AI Age.
 
+### [A Life Engineered: Your Career Is Getting Your Leftovers](https://alifeengineered.substack.com/p/your-career-is-getting-your-leftovers)
+
+> If you’re not careful, the biggest moments of your career will get only whatever unused space remains on your calendar.
+
 ## Productivity
 
 ## AI
