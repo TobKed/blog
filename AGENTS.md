@@ -29,8 +29,6 @@ Build/serve (via Makefile, wraps `hugo`):
 - `make ssh_blog` — serve the blog over SSH at `localhost:2222` (`cd scripts/ssh_blog && go run . -addr $(SSH_BLOG_ADDR)`)
 - `make dc-up` / `dc-claude` / `dc-agy` / `dc-shell` / `dc-exec CMD="..."` / `dc-verify` / `dc-stop` / `dc-rebuild` / `dc-clean` / `dc-purge` — hardened Dev Container for the toolchains and coding agents; see `.devcontainer/README.md` for usage and the security model
 
-Equivalent `invoke` tasks exist in `tasks.py` (`build`, `serve`, `publish`, `clean`) but the Makefile is the primary interface.
-
 Pre-commit (black, isort, mdformat, trailing-whitespace, etc.) runs in CI on every push/PR — run `pre-commit run --all-files` locally before committing if unsure.
 
 Deployment is handled by GitHub Actions (`.github/workflows/main.yml`): pre-commit checks run
@@ -48,10 +46,11 @@ Dependabot (`.github/dependabot.yml`) bumps the actions, pre-commit hooks, pip, 
 - `content/pages/*.md` — static and curated topic pages, served at `/pages/<slug>/`:
   - `content/pages/links.md` (`/pages/links/`) is the main navbar hub page linking to all curated topic sub-pages (`ai.md`, `async.md`, `microservices.md`, `python.md`, `sleep.md`, `writing.md`).
   - See `content/pages/AGENTS.md` for the topic page catalog, entry formatting rules (`- **[Title](URL)**: Description`), and instructions for adding or updating curated topic pages.
-- `content/images/posts/YYYY/` — post cover and inline images
+- `content/images/posts/YYYY/` — post cover and inline images, published under `/images/`
 - `content/tags/`, `content/categories/` — term stubs that only carry `aliases` redirecting the old Pelican `/tag/<x>` and `/category/<x>` URLs
 - `content/search.md` — the search page; `ups-and-downs` renders it with pagefind, so results only appear in a build that ran `npx pagefind` (`make publish` / `make preview` / CI), not under `make serve`
-- `static/images/`, `static/audio/` — static assets, copied verbatim to the site root
+- `content/audio/` — audio files, published under `/audio/`
+- `static/` — files copied verbatim to the site root (`robots.txt`)
 - `layouts/home.rss.xml`, `layouts/home.atom.xml` — feeds published at `/feeds/all.rss.xml` and `/feeds/all.atom.xml` (the URLs the Pelican site used)
 - `hugo.toml` — all configuration: permalinks, menus, social links, feeds, highlighting
 

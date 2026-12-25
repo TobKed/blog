@@ -10,6 +10,9 @@ theme = 'ups-and-downs'
 # would silently produce nothing.
 buildFuture = true
 
+# Keep backups and image sources out of public/.
+ignoreFiles = ['(?i)\.(bak|back|psd)$']
+
 [pagination]
 pagerSize = 10
 
