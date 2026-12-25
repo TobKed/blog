@@ -7,6 +7,8 @@ HUGO_BIND?=127.0.0.1
 export DC_GIT_COMMON_DIR := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
 # the link inbox folder, mounted read-write into the Dev Container (.agents/skills/add-link-to-blog/inbox/README.md)
 export DC_INBOX_DIR ?= $(HOME)/code/NOTES/NOTES/INBOX/FOR_BLOG
+# host time zone, so times inside the container (status line reset times) match the host
+export DC_TZ ?= $(shell readlink /etc/localtime 2>/dev/null | sed 's|.*/zoneinfo/||')
 SSH_BLOG_ADDR?=localhost:2222
 
 BASEDIR=$(CURDIR)
@@ -137,6 +139,10 @@ dc-agy: check_docker ## launch Antigravity CLI (YOLO mode) inside the Dev Contai
 dc-exec: export DC_CMD := $(value CMD)
 dc-exec: check_docker ## run a command inside the Dev Container (e.g. make dc-exec CMD="make publish")
 	$(DEVCONTAINER) exec --workspace-folder . bash -c "$$DC_CMD"
+
+.PHONY: dc-statusline
+dc-statusline: ## copy the host Claude Code status line (~/.claude/statusline.sh) into the Dev Container config
+	cp $(HOME)/.claude/statusline.sh .devcontainer/claude/statusline.sh
 
 .PHONY: dc-verify
 dc-verify: check_docker ## verify security invariants, toolchains, and tests inside the Dev Container

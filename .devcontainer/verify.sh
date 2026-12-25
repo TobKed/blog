@@ -24,6 +24,7 @@ check "SSH_AUTH_SOCK is empty" test -z "${SSH_AUTH_SOCK:-}"
 # git on the host runs hooks and config-defined commands from .git
 check ".git is read-only" bash -c 'p=$(git rev-parse --git-common-dir)/verify-probe; ! touch "$p" || { rm "$p"; false; }'
 check "git can read the repository" git rev-parse HEAD
+check "the Claude status line script exists" bash -c 'f=$(jq -r .statusLine.command ~/.claude/settings.json); test -f "${f#bash }"'
 check "/home/vscode/.ssh is not mounted" test ! -d /home/vscode/.ssh
 # the inbox is the only host folder outside the repository; it must hold no other notes
 check "the link inbox holds only FOR_BLOG.md" bash -c '[ -z "$(ls -A /workspaces/inbox | grep -vxE "FOR_BLOG\.md|\.DS_Store")" ]'

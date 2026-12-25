@@ -19,6 +19,7 @@ directory to mount from the Makefile.
 | `make dc-shell`          | interactive shell                                              |
 | `make dc-exec CMD="..."` | run one command (pipes and redirects run inside the container) |
 | `make dc-verify`         | check the security invariants, toolchains, build and tests     |
+| `make dc-statusline`     | copy your `~/.claude/statusline.sh` into the container config  |
 | `make dc-stop`           | stop the container                                             |
 | `make dc-rebuild`        | rebuild the image without cache and recreate the container     |
 | `make dc-clean`          | remove the containers and images of all worktrees              |
@@ -35,6 +36,12 @@ deletes them. Neither removes the Docker build cache, which all projects share: 
 `dc-claude` and `dc-agy` run `docker` through a symlink named after the agent
 (`.devcontainer/.bin/`), so terminal multiplexers that detect agents by process name, such as
 herdr, recognise them.
+
+Claude Code in the container and in a codespace uses the status line in
+`.devcontainer/claude/statusline.sh`; `post-create.sh` sets it in the Claude settings. After you
+change `~/.claude/statusline.sh`, run `make dc-statusline` and commit the copy. Do not link the
+host file to the repository copy: the container can write to the repository, and the host runs
+the status line.
 
 ## Neovim
 

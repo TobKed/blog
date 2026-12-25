@@ -30,6 +30,7 @@
   ],
   "containerEnv": {
     "HUGO_BIND": "0.0.0.0",
+    "TZ": "${localEnv:DC_TZ}",
     "SSH_BLOG_ADDR": "0.0.0.0:2222",
     "CHROME": "/usr/local/bin/chromium-headless",
     "UV_LINK_MODE": "copy",
