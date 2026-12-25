@@ -26,6 +26,7 @@ Build/serve (via Makefile, wraps `hugo`):
 - `make edit` / `make edit_prev` — open the current / previous month's links post in `nvim`
 - `make check_links` — run `scripts/check_duplicate_links.py` to report duplicated links across posts in `content/post/`
 - `make check_theme` — run `scripts/check_mobile.mjs` against a running `make preview` to verify mobile/desktop layout and theme regressions
+- `make agent_pair BRANCH=feat/x TASK="..."` — run `scripts/agent_pair.sh` inside herdr: a pi implementer opens a PR from a new worktree, a read-only pi reviewer reviews it, and they loop until the review is clean (`ROUNDS`, default 3). It never merges
 - `make ssh_blog` — serve the blog over SSH at `localhost:2222` (`cd scripts/ssh_blog && go run . -addr $(SSH_BLOG_ADDR)`)
 - `make dc-up` / `dc-claude` / `dc-agy` / `dc-shell` / `dc-exec CMD="..."` / `dc-verify` / `dc-stop` / `dc-rebuild` / `dc-clean` / `dc-purge` — hardened Dev Container for the toolchains and coding agents; see `.devcontainer/README.md` for usage and the security model
 

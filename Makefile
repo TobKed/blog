@@ -74,6 +74,10 @@ check_theme: ## theme regression checks against a running `make preview`
 ssh_blog: ## serve the blog over SSH at localhost:2222
 	cd scripts/ssh_blog && go run . -addr $(SSH_BLOG_ADDR)
 
+.PHONY: agent_pair
+agent_pair: ## pi implementer + reviewer in herdr panes (make agent_pair BRANCH=feat/x TASK="...")
+	scripts/agent_pair.sh "$(BRANCH)" "$(TASK)"
+
 .PHONY: check_docker
 check_docker:
 	@docker version >/dev/null 2>&1 || { echo "Error: Docker is not running."; exit 1; }
