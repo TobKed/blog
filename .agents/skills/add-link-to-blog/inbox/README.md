@@ -75,9 +75,9 @@ https://link-you-keep-for-later.example
 
 ## Security
 
-In `make dc-claude` and `make dc-agy`, the agent runs without permission prompts and without an
-outbound traffic filter. A web page that the agent reads can contain a prompt injection. Thus the
-container mounts only the inbox folder, not the vault and not `INBOX/`:
+In `make dc-claude`, `make dc-agy` and `make dc-pi`, the agent runs without permission prompts and
+without an outbound traffic filter. A web page that the agent reads can contain a prompt injection.
+Thus the container mounts only the inbox folder, not the vault and not `INBOX/`:
 
 - Keep only `FOR_BLOG.md` in `INBOX/FOR_BLOG/`. Do not put private notes there.
 - The agent can change `FOR_BLOG.md`. The vault is in git (obsidian-git), so you can restore it.

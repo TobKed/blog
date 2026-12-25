@@ -12,6 +12,7 @@
   "mounts": [
     "source=blog-dc-claude,target=/home/vscode/.claude,type=volume",
     "source=blog-dc-gemini,target=/home/vscode/.gemini,type=volume",
+    "source=blog-dc-pi,target=/home/vscode/.pi,type=volume",
     "source=blog-dc-cache,target=/home/vscode/.cache,type=volume"
   ],
   "forwardPorts": [1313, 1314, 2222],
