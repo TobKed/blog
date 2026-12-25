@@ -48,10 +48,11 @@ Dependabot (`.github/dependabot.yml`) bumps the actions, pre-commit hooks, pip, 
 - `content/pages/*.md` — static and curated topic pages, served at `/pages/<slug>/`:
   - `content/pages/links.md` (`/pages/links/`) is the main navbar hub page linking to all curated topic sub-pages (`ai.md`, `async.md`, `microservices.md`, `python.md`, `sleep.md`, `writing.md`).
   - See `content/pages/AGENTS.md` for the topic page catalog, entry formatting rules (`- **[Title](URL)**: Description`), and instructions for adding or updating curated topic pages.
-- `content/images/posts/YYYY/` — post cover and inline images
+- `content/images/posts/YYYY/` — post cover and inline images, published under `/images/`
 - `content/tags/`, `content/categories/` — term stubs that only carry `aliases` redirecting the old Pelican `/tag/<x>` and `/category/<x>` URLs
 - `content/search.md` — the search page; `ups-and-downs` renders it with pagefind, so results only appear in a build that ran `npx pagefind` (`make publish` / `make preview` / CI), not under `make serve`
-- `static/images/`, `static/audio/` — static assets, copied verbatim to the site root
+- `content/audio/` — audio files, published under `/audio/`
+- `static/` — files copied verbatim to the site root (`robots.txt`)
 - `layouts/home.rss.xml`, `layouts/home.atom.xml` — feeds published at `/feeds/all.rss.xml` and `/feeds/all.atom.xml` (the URLs the Pelican site used)
 - `hugo.toml` — all configuration: permalinks, menus, social links, feeds, highlighting
 
