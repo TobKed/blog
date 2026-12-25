@@ -31,6 +31,7 @@ build:
 - **[nicobailon/visual-explainer](https://github.com/nicobailon/visual-explainer)**: Agent skill that generates rich HTML pages or slide decks for diagrams, diff reviews, plan audits, data tables, and project recaps.
 - **[nutlope/hallmark](https://github.com/nutlope/hallmark)**: Anti-AI-slop design skill for Claude Code, Cursor, and Codex.
 - **[obra/superpowers](https://github.com/obra/superpowers)**: An agentic skills framework & software development methodology that works.
+- **[tt-a1i/archify](https://github.com/tt-a1i/archify)**: An agent skill for Claude Code, Codex, Cursor and more that turns any idea, plan, or codebase into an interactive diagram or one-page answer.
 - **[virgiliojr94/book-to-skill](https://github.com/virgiliojr94/book-to-skill)**: Turn any technical book PDF into a Claude Code skill — ready to study, reference, and use while you work.
 
 ## Spec Driven

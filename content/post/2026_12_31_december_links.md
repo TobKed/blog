@@ -55,13 +55,25 @@ ______________________________________________________________________
 
 > Loop Engineering aims to design loops that allow AI to work autonomously, evaluate results, and provide corrections. Repeatedly.
 
+### [Real Python: Build an AI Agent From Scratch in Python: The Agentic Loop](https://realpython.com/agentic-loop/)
+
+> Learn how the agentic loop works by building a Python AI agent from scratch, with conversation context and tool calling in about 90 lines of code.
+
 ### [StrongDM Software Factory](https://factory.strongdm.ai/)
 
 > We built a Software Factory: non-interactive development where specs + scenarios drive agents that write code, run harnesses, and converge without human review.
 
+### [Real Python: Build an LLM RAG Chatbot With LangChain](https://realpython.com/build-llm-rag-chatbot-with-langchain/)
+
+> In this step-by-step tutorial, you'll leverage LLMs to build your own retrieval-augmented generation (RAG) chatbot using synthetic data with LangChain and Neo4j.
+
 ### [GitHub - HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything)
 
 > Turn anything you want to learn into an interactive game—with AI.
+
+### [GitHub - tt-a1i/archify](https://github.com/tt-a1i/archify)
+
+> Turn any idea, plan, or codebase into an interactive diagram or one-page answer: 10 diagram types, Architecture Diagnosis, Story video and PR walkthroughs. An Agent Skill for Claude Code, Codex, Cursor and more.
 
 ## Security
 
@@ -78,6 +90,10 @@ ______________________________________________________________________
 ### [Leland McInnes: Python doesn't have to be slow](https://lmcinnes.github.io/2026/12/python-doesnt-have-to-be-slow/)
 
 > Most people will tell you that Python is slow, and that the only reason it is used for any performance tasks is because it is simply making use of C, C++, or Rust libraries for all of the heavy lifting. But Python doesn’t have to be slow.
+
+### [Real Python: Refactoring Python Applications for Simplicity](https://realpython.com/python-refactoring/)
+
+> In this step-by-step tutorial, you'll learn how to refactor your Python application to be simpler and more maintainable and have fewer bugs. You'll cover code metrics, refactoring tools, and common anti-patterns.
 
 ## Django
 
@@ -103,6 +119,10 @@ ______________________________________________________________________
 
 > Demetri Spanos has watched AI move from coding to proofs of longstanding math conjectures, and he expects it to reach well beyond that.
 
+### [Signals and Threads: The Changing Craft of Programming](https://signalsandthreads.com/the-changing-craft-of-programming/)
+
+> In this episode, Ron and John talk about how a three-day prototype grew into a firmwide platform for agentic coding, how AI can break the social contract around code review, and how to build tools that support both agent workflows and human understanding.
+
 ## Videos
 
 ### [Docker made a VM?? (Docker Sandboxes) - NetworkChuck](https://www.youtube.com/watch?v=lOqIh3iZy6U)
@@ -120,6 +140,18 @@ ______________________________________________________________________
 ### [Build a Coding Agent Harness From an Empty Loop — Tejas Kumar, IBM](https://www.youtube.com/watch?v=hUCn9ZnXujQ)
 
 {{<youtube-lite id="hUCn9ZnXujQ" title="Build a Coding Agent Harness From an Empty Loop — Tejas Kumar, IBM">}}
+
+### [Meet Pi Roam - Pi](https://www.youtube.com/watch?v=X0r7XASi8yw)
+
+{{<youtube-lite id="X0r7XASi8yw" title="Meet Pi Roam - Pi">}}
+
+### [How to design a logo with AI in under an hour - Mahdi Farra](https://www.youtube.com/watch?v=i8EKGw8x5sc)
+
+{{<youtube-lite id="i8EKGw8x5sc" title="How to design a logo with AI in under an hour - Mahdi Farra">}}
+
+### [How To Be A Great Engineer In The AI Era | Mitchell Hashimoto](https://www.youtube.com/watch?v=qHrXR1KYVjg)
+
+{{<youtube-lite id="qHrXR1KYVjg" title="How To Be A Great Engineer In The AI Era | Mitchell Hashimoto">}}
 
 ### [](https://www.youtube.com/watch?v=VIDEO_ID)
 
