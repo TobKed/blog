@@ -26,7 +26,6 @@ Build/serve (via Makefile, wraps `hugo`):
 - `make edit` / `make edit_prev` — open the current / previous month's links post in `nvim`
 - `make check_links` — run `scripts/check_duplicate_links.py` to report duplicated links across posts in `content/post/`
 - `make check_theme` — run `scripts/check_mobile.mjs` against a running `make preview` to verify mobile/desktop layout and theme regressions
-- `make agent_pair BRANCH=feat/x TASK="..."` — run `scripts/agent_pair.sh` inside herdr: a pi implementer opens a PR from a new worktree, a read-only pi reviewer reviews it, and they loop until the review is clean (`ROUNDS`, default 3). It never merges
 - `make ssh_blog` — serve the blog over SSH at `localhost:2222` (`cd scripts/ssh_blog && go run . -addr $(SSH_BLOG_ADDR)`)
 - `make dc-up` / `dc-claude` / `dc-agy` / `dc-shell` / `dc-exec CMD="..."` / `dc-verify` / `dc-stop` / `dc-rebuild` / `dc-clean` / `dc-purge` — hardened Dev Container for the toolchains and coding agents; see `.devcontainer/README.md` for usage and the security model
 
@@ -100,4 +99,5 @@ If a link is intentionally repeated within `content/post/` (for example, discuss
 - **Agent instructions & skills**:
   - Project-level instructions live once in `AGENTS.md` (and subdirectory `AGENTS.md` files such as `content/pages/AGENTS.md` and `scripts/*/AGENTS.md`). `CLAUDE.md`, `GEMINI.md`, and `.cursorrules` point to `AGENTS.md` so instructions are never duplicated.
   - Every agent tool looks in a different directory for skills, so the skill body lives once in `.agents/skills/<name>/SKILL.md` (read natively by Codex CLI and Antigravity) while `.claude/skills/<name>/SKILL.md` (Claude Code) and `.cursor/skills/<name>/SKILL.md` (Cursor) hold short stubs that carry the frontmatter and point at it. Symlinks are deliberately not used — Claude Code's skill discovery does not follow them. Edit the `.agents/` copy; the stubs only carry frontmatter. `.agents/skills/` is excluded from mdformat in `.pre-commit-config.yaml` so the instruction text is not reformatted.
+- The `agent-pair` skill (`/agent-pair`) runs an implementer and a read-only reviewer (Claude Code or pi) in herdr panes on one PR, with the calling agent as supervisor. It merges only when the user asks.
 - `ACCESS_TOKEN` for deploy comes from CI secrets.
