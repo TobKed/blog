@@ -37,6 +37,10 @@
   function showPhotos() {
     if (root.getAttribute('data-photos') !== 'on') return;
     [].forEach.call(document.querySelectorAll('img[data-src]'), function (img) {
+      if (img.hasAttribute('data-srcset')) {
+        img.srcset = img.getAttribute('data-srcset');
+        img.removeAttribute('data-srcset');
+      }
       img.src = img.getAttribute('data-src');
       img.removeAttribute('data-src');
     });

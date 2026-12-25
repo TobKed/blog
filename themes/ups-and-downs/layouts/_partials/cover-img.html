@@ -1,19 +1,42 @@
 {{- /* The cover <img> for a page, or nothing. Context: a Page, or a dict of
-       page, class, decorative and eager (skip loading="lazy", for the first cover).
+       page, class, decorative, eager (skip loading="lazy", for the first cover) and
+       box ([w, h], the CSS box of a small cover: it gets one WebP thumbnail that
+       covers the box at 2x, in place of the srcset of a full cover) and fill
+       (the box has a fixed ratio: crop the thumbnail to it).
 
        alt is the page's image_alt, else its title. decorative gives alt="" for
        repeats that sit right beside the title (back issues, the archive grid).
 
        When covers are hidden by default the URL is parked in data-src, because
        display:none does not stop a browser downloading an <img>. theme.js
-       promotes data-src to src if the reader turns photos back on. */ -}}
+       promotes data-src to src (and data-srcset to srcset) if the reader turns
+       photos back on. */ -}}
 {{- $page := . -}}
-{{- $class := "" }}{{ $decorative := false }}{{ $eager := false -}}
+{{- $class := "" }}{{ $decorative := false }}{{ $eager := false }}{{ $box := false }}{{ $fill := false -}}
 {{- if reflect.IsMap . -}}
     {{- $page = .page -}}
-    {{- $class = .class | default "" }}{{ $decorative = .decorative | default false }}{{ $eager = .eager | default false -}}
+    {{- $class = .class | default "" }}{{ $decorative = .decorative | default false }}{{ $eager = .eager | default false }}{{ $box = .box | default false }}{{ $fill = .fill | default false -}}
 {{- end -}}
 {{- $alt := cond $decorative "" ($page.Params.image_alt | default $page.Title) -}}
 {{- with partial "cover-url.html" $page -}}
-    <img {{ if eq site.Params.coverImages.default "hidden" }}data-src{{ else }}src{{ end }}="{{ . }}" alt="{{ $alt }}" class="photo{{ with $class }} {{ . }}{{ end }}"{{ if not $eager }} loading="lazy"{{ end }}>
+    {{- $src := . }}{{ $attrs := "" -}}
+    {{- $hidden := eq site.Params.coverImages.default "hidden" -}}
+    {{- with partial "image-resource.html" (dict "page" $page "src" $page.Params.image) -}}
+        {{- if and $box $fill -}}
+            {{- $bw := index $box 0 }}{{ $bh := index $box 1 -}}
+            {{- $w := int (math.Max 1 (math.Min (mul 2 $bw) .Width (div (mul .Height $bw) $bh))) -}}
+            {{- $h := int (math.Max 1 (math.Round (div (mul $w $bh) (float $bw)))) -}}
+            {{- $t := .Fill (printf "%dx%d webp Center" $w $h) -}}
+            {{- $src = $t.RelPermalink -}}
+            {{- $attrs = printf ` width="%d" height="%d"` $t.Width $t.Height -}}
+        {{- else if $box -}}
+            {{- $w := math.Ceil (math.Max (mul 2 (index $box 0)) (div (mul 2.0 (index $box 1) .Width) .Height)) -}}
+            {{- $t := .Resize (printf "%dx webp" (int (math.Min $w .Width))) -}}
+            {{- $src = $t.RelPermalink -}}
+            {{- $attrs = printf ` width="%d" height="%d"` $t.Width $t.Height -}}
+        {{- else -}}
+            {{- $attrs = printf ` width="%d" height="%d" %s="%s" sizes="(max-width: 1200px) 100vw, 1200px"` .Width .Height (cond $hidden "data-srcset" "srcset") (partial "image-srcset.html" .) -}}
+        {{- end -}}
+    {{- end -}}
+    <img {{ if $hidden }}data-src{{ else }}src{{ end }}="{{ $src }}"{{ $attrs | safeHTMLAttr }} alt="{{ $alt }}" class="photo{{ with $class }} {{ . }}{{ end }}"{{ if not $eager }} loading="lazy"{{ end }}>
 {{- end -}}
