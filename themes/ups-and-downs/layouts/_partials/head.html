@@ -18,12 +18,12 @@
 <meta property="og:url" content="{{ .Permalink }}">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=Spline+Sans+Mono:wght@400&display=swap" rel="stylesheet">
+{{- range slice "newsreader-600-latin" "source-sans-3-latin" }}
+<link rel="preload" href="{{ printf "fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- end }}
 
 {{- $css := slice }}
-{{- range slice "css/base.css" "css/home.css" "css/issue.css" "css/essay.css" "css/pages.css" "css/syntax.css" }}{{ with resources.Get . }}{{ $css = $css | append . }}{{ end }}{{ end }}
+{{- range slice "css/fonts.css" "css/base.css" "css/home.css" "css/issue.css" "css/essay.css" "css/pages.css" "css/syntax.css" }}{{ with resources.Get . }}{{ $css = $css | append . }}{{ end }}{{ end }}
 {{- with $css }}{{ $css := . | resources.Concat "css/bundle.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- end }}
